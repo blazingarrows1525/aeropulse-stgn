@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 
 from src.config import ARTIFACTS_DIR
 from src.inference import ENGINE, fetch_live_metars, fetch_live_opensky
+from src.ops_agent import run_dispatch_agent
 
 app = FastAPI(
     title="AeroPulse ST-GNN Aviation Delay Intelligence API",
@@ -130,3 +131,24 @@ def live_metar(ids: str = "KATL,KORD,KDFW,KDEN,KJFK,KLAX,KSFO,KEWR,KMIA,KBOS"):
 def live_flights(limit: int = 200):
     data = fetch_live_opensky(limit=min(max(limit, 10), 400))
     return {"count": len(data), "aircraft": data}
+
+
+class AgentRequest(BaseModel):
+    query: str = Field(..., max_length=600)
+    origin: str = "ATL"
+    dest: str = "ORD"
+    carrier: str = "DL"
+    prior_delay_min: float = 25.0
+    turnaround_min: float = 45.0
+
+
+@app.post("/api/agent/dispatch")
+def agent_dispatch(req: AgentRequest):
+    return run_dispatch_agent(
+        query=req.query,
+        origin=req.origin,
+        dest=req.dest,
+        carrier=req.carrier,
+        prior_delay_min=req.prior_delay_min,
+        turnaround_min=req.turnaround_min,
+    )

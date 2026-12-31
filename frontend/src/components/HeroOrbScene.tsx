@@ -1,40 +1,181 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Canvas, useFrame } from '@react-three/fiber'
-import { ContactShadows, Environment, Html, Lightformer, OrbitControls } from '@react-three/drei'
+import { Canvas, useFrame, useLoader } from '@react-three/fiber'
+import { Html, OrbitControls, Stars } from '@react-three/drei'
 import * as THREE from 'three'
 import type { AirportNode, RouteEdge } from '../lib/api'
-import { buildAirlinerGeometry, createEarthTextures, latLonToSphere } from '../lib/geo3d'
 import { triggerTactile } from '../lib/feedback'
 
-const R = 2.02
+const R = 2.08
+
+// Exact Three.js SphereGeometry equirectangular UV alignment so markers sit pixel-exact on NASA Blue Marble!
+function latLonToEarthVec(lat: number, lon: number, r = R): THREE.Vector3 {
+  const phi = ((lon + 180) * Math.PI) / 180
+  const theta = ((90 - lat) * Math.PI) / 180
+  return new THREE.Vector3(
+    -r * Math.cos(phi) * Math.sin(theta),
+    r * Math.cos(theta),
+    r * Math.sin(phi) * Math.sin(theta)
+  )
+}
+
+const EARTH_VERT = `
+  varying vec2 vUv;
+  varying vec3 vNormalW;
+  varying vec3 vPosW;
+  void main() {
+    vUv = uv;
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vPosW = wp.xyz;
+    vNormalW = normalize(mat3(modelMatrix) * normal);
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }
+`
+
+const EARTH_FRAG = `
+  uniform sampler2D uDay;
+  uniform sampler2D uNight;
+  uniform sampler2D uWater;
+  uniform vec3 uSunDir;
+  varying vec2 vUv;
+  varying vec3 vNormalW;
+  varying vec3 vPosW;
+
+  void main() {
+    vec3 N = normalize(vNormalW);
+    vec3 L = normalize(uSunDir);
+    vec3 V = normalize(cameraPosition - vPosW);
+
+    float ndl = dot(N, L);
+    float dayMix = smoothstep(-0.22, 0.28, ndl);
+
+    vec3 dayCol = texture2D(uDay, vUv).rgb;
+    // Grade NASA Blue Marble toward institutional smoked-titanium cinema palette
+    float luma = dot(dayCol, vec3(0.299, 0.587, 0.114));
+    dayCol = mix(vec3(luma), dayCol, 0.65) * vec3(0.78, 0.84, 0.92);
+
+    // Night city lights in tungsten champagne gold!
+    vec3 nightCol = texture2D(uNight, vUv).rgb;
+    nightCol = pow(nightCol, vec3(0.95)) * vec3(2.4, 1.85, 0.95);
+
+    // Ocean specular glint from real water mask
+    float water = texture2D(uWater, vUv).r;
+    vec3 H = normalize(L + V);
+    float spec = pow(max(dot(N, H), 0.0), 42.0) * water * max(ndl, 0.0) * 0.42;
+
+    // Subtle twilight amber rim along terminator line
+    float terminator = exp(-pow(ndl * 5.2, 2.0)) * 0.22;
+    vec3 twilight = vec3(0.90, 0.55, 0.24) * terminator;
+
+    // Soft atmospheric fresnel rim inside surface
+    float fres = pow(1.0 - max(dot(N, V), 0.0), 3.4);
+    vec3 rimCol = vec3(0.42, 0.52, 0.64) * fres * 0.42;
+
+    vec3 color = mix(nightCol * 1.15 + vec3(0.015, 0.018, 0.024), dayCol * (0.28 + 0.92 * max(ndl, 0.0)), dayMix);
+    color += vec3(spec) + twilight + rimCol;
+    gl_FragColor = vec4(color, 1.0);
+  }
+`
+
+const ATMOS_VERT = `
+  varying vec3 vNormal;
+  varying vec3 vView;
+  void main() {
+    vec4 wp = modelMatrix * vec4(position, 1.0);
+    vNormal = normalize(mat3(modelMatrix) * normal);
+    vView = normalize(cameraPosition - wp.xyz);
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }
+`
+
+const ATMOS_FRAG = `
+  varying vec3 vNormal;
+  varying vec3 vView;
+  void main() {
+    float d = max(dot(-vNormal, vView), 0.0);
+    float rim = pow(d, 4.2) * 0.9;
+    vec3 col = mix(vec3(0.28, 0.44, 0.66), vec3(0.89, 0.74, 0.42), pow(d, 6.0) * 0.28);
+    gl_FragColor = vec4(col, rim * 0.58);
+  }
+`
+
+const ARC_VERT = `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+  }
+`
+
+const ARC_FRAG = `
+  uniform float uTime;
+  uniform float uSpeed;
+  uniform float uPhase;
+  uniform vec3 uColor;
+  varying vec2 vUv;
+  void main() {
+    float p = fract(uTime * uSpeed + uPhase);
+    float dist = abs(vUv.x - p);
+    dist = min(dist, 1.0 - dist);
+    float pulse = exp(-dist * 18.0);
+    float fadeEnds = smoothstep(0.0, 0.06, vUv.x) * (1.0 - smoothstep(0.94, 1.0, vUv.x));
+    float alpha = (0.16 + 0.84 * pulse) * fadeEnds;
+    vec3 col = mix(uColor, vec3(1.0, 0.96, 0.86), pulse * 0.65);
+    gl_FragColor = vec4(col, alpha);
+  }
+`
 
 interface Ripple { id: number; pos: THREE.Vector3; quat: THREE.Quaternion; t0: number }
 
-function StudioGlobeScene({
-  airports,
-  routes,
-  isNight,
-  overlayRef,
-  onSelectHub,
+function SatelliteEarthScene({
+  airports, routes, overlayRef, onSelectHub,
 }: {
   airports: AirportNode[]
   routes: RouteEdge[]
-  isNight: boolean
   overlayRef: React.RefObject<HTMLDivElement | null>
   onSelectHub?: (hub: AirportNode) => void
 }) {
-  const globeGroupRef = useRef<THREE.Group>(null)
-  const gimbalRef = useRef<THREE.Mesh>(null)
-  const cloudRef = useRef<THREE.Group>(null)
-  const planeRefs = useRef<(THREE.Group | null)[]>([])
-  const rippleMeshRefs = useRef<(THREE.Mesh | null)[]>([])
-  const [hovered, setHovered] = useState<string | null>(null)
+  const earthGrpRef = useRef<THREE.Group>(null)
+  const cloudRef = useRef<THREE.Mesh>(null)
+  const rippleRefs = useRef<(THREE.Mesh | null)[]>([])
   const [selected, setSelected] = useState<AirportNode | null>(null)
+  const [hovered, setHovered] = useState<string | null>(null)
   const [ripples, setRipples] = useState<Ripple[]>([])
   const clockRef = useRef(0)
 
-  const { map, bumpMap } = useMemo(() => createEarthTextures(isNight), [isNight])
-  useEffect(() => () => { map.dispose(); bumpMap.dispose() }, [map, bumpMap])
+  const [dayTex, nightTex, waterTex, cloudTex] = useLoader(THREE.TextureLoader, [
+    '/textures/earth-blue-marble.jpg',
+    '/textures/earth-night.jpg',
+    '/textures/earth-water.png',
+    '/textures/earth-clouds.png',
+  ])
+
+  useEffect(() => {
+    dayTex.colorSpace = THREE.SRGBColorSpace
+    nightTex.colorSpace = THREE.SRGBColorSpace
+    dayTex.anisotropy = 4
+    nightTex.anisotropy = 4
+  }, [dayTex, nightTex])
+
+  const earthMat = useMemo(() => new THREE.ShaderMaterial({
+    vertexShader: EARTH_VERT,
+    fragmentShader: EARTH_FRAG,
+    uniforms: {
+      uDay: { value: dayTex },
+      uNight: { value: nightTex },
+      uWater: { value: waterTex },
+      // Dramatic terminator grazing North America so golden US cities & Atlantic daylight both shine!
+      uSunDir: { value: new THREE.Vector3(-3.8, 2.4, 3.0).normalize() },
+    },
+  }), [dayTex, nightTex, waterTex])
+
+  const atmosMat = useMemo(() => new THREE.ShaderMaterial({
+    vertexShader: ATMOS_VERT,
+    fragmentShader: ATMOS_FRAG,
+    side: THREE.BackSide,
+    blending: THREE.AdditiveBlending,
+    transparent: true,
+    depthWrite: false,
+  }), [])
 
   const byIata = useMemo(() => {
     const m = new Map<string, AirportNode>()
@@ -42,140 +183,119 @@ function StudioGlobeScene({
     return m
   }, [airports])
 
-  const flightPaths = useMemo(() => {
-    return routes.slice(0, 48).map((rt, idx) => {
+  const arcItems = useMemo(() => {
+    return routes.slice(0, 56).map((rt, i) => {
       const a = byIata.get(rt.origin)
       const b = byIata.get(rt.dest)
       if (!a || !b) return null
-      const p1 = latLonToSphere(a.lat, a.lon, R + 0.018)
-      const p2 = latLonToSphere(b.lat, b.lon, R + 0.018)
+      const p1 = latLonToEarthVec(a.lat, a.lon, R + 0.008)
+      const p2 = latLonToEarthVec(b.lat, b.lon, R + 0.008)
       const dist = p1.distanceTo(p2)
-      const lift = R + 0.14 + dist * 0.22
-      const mid = p1.clone().add(p2).multiplyScalar(0.5).normalize().multiplyScalar(lift)
+      const mid = p1.clone().add(p2).multiplyScalar(0.5).normalize().multiplyScalar(R + 0.08 + dist * 0.28)
       const curve = new THREE.QuadraticBezierCurve3(p1, mid, p2)
-      const geom = new THREE.BufferGeometry().setFromPoints(curve.getPoints(36))
-      const color = rt.del15_rate >= 0.22 ? (isNight ? '#f05a2b' : '#d9481e') : rt.del15_rate >= 0.17 ? (isNight ? '#dca030' : '#b87d14') : (isNight ? '#6fa3cf' : '#1b4d7a')
-      const line = new THREE.Line(geom, new THREE.LineBasicMaterial({ color, transparent: true, opacity: idx < 18 ? 0.78 : 0.34 }))
-      return { rt, curve, line, color, speed: 0.09 + (idx % 7) * 0.018, offset: (idx * 0.173) % 1, hasPlane: idx < 18 }
-    }).filter(Boolean) as { rt: RouteEdge; curve: THREE.QuadraticBezierCurve3; line: THREE.Line; color: string; speed: number; offset: number; hasPlane: boolean }[]
-  }, [byIata, routes, isNight])
+      const geo = new THREE.TubeGeometry(curve, 32, i < 18 ? 0.0052 : 0.0032, 6, false)
+      const hex = rt.del15_rate >= 0.22 ? '#ff5722' : rt.del15_rate >= 0.17 ? '#e5be67' : '#9cb3c9'
+      const mat = new THREE.ShaderMaterial({
+        vertexShader: ARC_VERT,
+        fragmentShader: ARC_FRAG,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uTime: { value: 0 },
+          uSpeed: { value: 0.14 + (i % 7) * 0.03 },
+          uPhase: { value: (i * 0.193) % 1 },
+          uColor: { value: new THREE.Color(hex) },
+        },
+      })
+      return { geo, mat }
+    }).filter(Boolean) as { geo: THREE.TubeGeometry; mat: THREE.ShaderMaterial }[]
+  }, [routes, byIata])
 
-  const planeModels = useMemo(() => {
-    return Array.from({ length: 18 }, (_, i) => {
-      const accent = i % 3 === 0 ? (isNight ? '#f05a2b' : '#d9481e') : (isNight ? '#6fa3cf' : '#1b4d7a')
-      const g = buildAirlinerGeometry(isNight ? '#e4eaf0' : '#ffffff', accent, '#111922')
-      g.scale.setScalar(0.125)
-      return g
-    })
-  }, [isNight])
+  useEffect(() => () => {
+    earthMat.dispose()
+    atmosMat.dispose()
+    arcItems.forEach((it) => { it.geo.dispose(); it.mat.dispose() })
+  }, [earthMat, atmosMat, arcItems])
 
-  const clouds = useMemo(() => {
-    return Array.from({ length: 20 }, (_, i) => {
-      const lat = -20 + ((i * 37) % 80)
-      const lon = -165 + ((i * 53) % 330)
-      const pos = latLonToSphere(lat, lon, R + 0.17 + (i % 3) * 0.045)
-      const nrm = pos.clone().normalize()
-      const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), nrm)
-      return { pos, q, s: 0.068 + (i % 4) * 0.025 }
-    })
-  }, [])
-
-  const spawnRipple = (worldLocal: THREE.Vector3) => {
-    const nrm = worldLocal.clone().normalize()
+  const spawnRipple = (localVec: THREE.Vector3) => {
+    const nrm = localVec.clone().normalize()
     const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), nrm)
     const id = Date.now() + Math.random()
-    const pos = nrm.multiplyScalar(R + 0.026)
-    setRipples((prev) => [...prev.slice(-4), { id, pos, quat, t0: clockRef.current }])
-    window.setTimeout(() => setRipples((prev) => prev.filter((rp) => rp.id !== id)), 1400)
+    setRipples((prev) => [...prev.slice(-4), { id, pos: nrm.multiplyScalar(R + 0.015), quat, t0: clockRef.current }])
+    window.setTimeout(() => setRipples((prev) => prev.filter((r) => r.id !== id)), 1400)
   }
-
-  const tmpPos = useMemo(() => new THREE.Vector3(), [])
-  const tmpNext = useMemo(() => new THREE.Vector3(), [])
-  const tmpUp = useMemo(() => new THREE.Vector3(), [])
-  const tmpMat = useMemo(() => new THREE.Matrix4(), [])
-  const tmpQuat = useMemo(() => new THREE.Quaternion(), [])
 
   useFrame((state, delta) => {
     const t = state.clock.elapsedTime
     clockRef.current = t
-    if (globeGroupRef.current && !selected) {
-      globeGroupRef.current.rotation.y += delta * 0.028
+    if (earthGrpRef.current && !selected) {
+      earthGrpRef.current.rotation.y += delta * 0.022
     }
-    if (gimbalRef.current) gimbalRef.current.rotation.z += delta * 0.045
-    if (cloudRef.current) cloudRef.current.rotation.y += delta * 0.012
-    flightPaths.forEach((fp, i) => {
-      if (!fp.hasPlane) return
-      const grp = planeRefs.current[i]
-      if (!grp) return
-      const u = (t * fp.speed + fp.offset) % 1
-      fp.curve.getPoint(u, tmpPos)
-      fp.curve.getPoint(Math.min(0.999, u + 0.01), tmpNext)
-      tmpUp.copy(tmpPos).normalize()
-      grp.position.copy(tmpPos)
-      tmpMat.lookAt(tmpNext, tmpPos, tmpUp)
-      tmpQuat.setFromRotationMatrix(tmpMat)
-      grp.quaternion.copy(tmpQuat)
-    })
-    ripples.forEach((rp, idx) => {
-      const m = rippleMeshRefs.current[idx]
+    if (cloudRef.current) cloudRef.current.rotation.y += delta * 0.008
+    arcItems.forEach((it) => { it.mat.uniforms.uTime.value = t })
+    ripples.forEach((rp, i) => {
+      const m = rippleRefs.current[i]
       if (!m) return
-      const p = Math.min(1, (t - rp.t0) / 1.3)
-      const s = 0.6 + p * 4.8
+      const p = Math.min(1, (t - rp.t0) / 1.35)
+      const s = 0.5 + p * 6.0
       m.scale.set(s, s, 1)
-      ;(m.material as THREE.MeshBasicMaterial).opacity = (1 - p) * 0.85
+      ;(m.material as THREE.MeshBasicMaterial).opacity = (1 - p) * 0.9
     })
   })
 
   return (
-    <group rotation={[0.42, 0.12, 0]} position={[1.18, 0.16, 0]}>
-      <group ref={globeGroupRef}>
+    // Oriented so North America & glowing golden US corridor face viewer dead-center
+    <group position={[1.08, -0.05, 0]} rotation={[0.42, -0.06, -0.08]}>
+      <group ref={earthGrpRef}>
         <mesh
-          receiveShadow
-          castShadow
+          material={earthMat}
           onClick={(e) => {
             e.stopPropagation()
-            if (globeGroupRef.current) {
-              spawnRipple(globeGroupRef.current.worldToLocal(e.point.clone()))
+            if (earthGrpRef.current) {
+              spawnRipple(earthGrpRef.current.worldToLocal(e.point.clone()))
               triggerTactile('tap')
             }
           }}
         >
-          <sphereGeometry args={[R, 72, 72]} />
-          <meshStandardMaterial map={map} bumpMap={bumpMap} bumpScale={0.048} roughness={isNight ? 0.65 : 0.72} metalness={isNight ? 0.25 : 0.06} />
+          <sphereGeometry args={[R, 96, 96]} />
         </mesh>
 
-        <mesh ref={gimbalRef} rotation={[Math.PI / 2.25, 0.12, 0]}>
-          <torusGeometry args={[R * 1.19, 0.012, 14, 140]} />
-          <meshStandardMaterial color={isNight ? '#8b96a3' : '#5e6d7c'} metalness={0.85} roughness={0.28} />
-        </mesh>
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[R * 1.11, 0.006, 10, 140]} />
-          <meshStandardMaterial color={isNight ? '#f05a2b' : '#d9481e'} metalness={0.4} roughness={0.38} transparent opacity={0.6} />
+        {/* Real wispy satellite clouds */}
+        <mesh ref={cloudRef}>
+          <sphereGeometry args={[R + 0.022, 64, 64]} />
+          <meshBasicMaterial map={cloudTex} transparent opacity={0.18} depthWrite={false} blending={THREE.AdditiveBlending} />
         </mesh>
 
-        <group ref={cloudRef}>
-          {clouds.map((cl, i) => (
-            <group key={i} position={cl.pos} quaternion={cl.q} scale={cl.s}>
-              <mesh><sphereGeometry args={[1, 10, 10]} /><meshStandardMaterial color={isNight ? '#424b57' : '#ffffff'} transparent opacity={isNight ? 0.22 : 0.56} roughness={1} /></mesh>
-              <mesh position={[0.7, -0.1, 0.2]} scale={0.75}><sphereGeometry args={[1, 8, 8]} /><meshStandardMaterial color={isNight ? '#424b57' : '#ffffff'} transparent opacity={isNight ? 0.18 : 0.48} roughness={1} /></mesh>
-            </group>
-          ))}
-        </group>
+        {/* Precision orbital telemetry rings */}
+        <mesh rotation={[Math.PI / 2.08, 0.14, 0]}>
+          <torusGeometry args={[R * 1.24, 0.0028, 8, 160]} />
+          <meshBasicMaterial color="#e5be67" transparent opacity={0.28} />
+        </mesh>
+        <mesh rotation={[Math.PI / 1.9, -0.25, 0]}>
+          <torusGeometry args={[R * 1.34, 0.002, 8, 160]} />
+          <meshBasicMaterial color="#9cb3c9" transparent opacity={0.16} />
+        </mesh>
 
-        {airports.slice(0, 75).map((a) => {
-          const p = latLonToSphere(a.lat, a.lon, R + 0.012)
+        {/* GLSL Animated Laser Route Arcs */}
+        {arcItems.map((it, i) => (
+          <mesh key={i} geometry={it.geo} material={it.mat} />
+        ))}
+
+        {/* Razor-thin optical hub spires + precision reticle rings */}
+        {airports.slice(0, 80).map((a) => {
+          const p = latLonToEarthVec(a.lat, a.lon, R + 0.005)
           const nrm = p.clone().normalize()
-          const h = Math.min(0.32, 0.035 + Math.sqrt(a.total_flights / 4_000_000) * 0.27)
+          const h = Math.min(0.28, 0.028 + Math.sqrt(a.total_flights / 4_000_000) * 0.24)
           const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), nrm)
-          const mid = p.clone().add(nrm.clone().multiplyScalar(h / 2))
-          const isActive = hovered === a.iata || selected?.iata === a.iata
-          const col = isActive ? '#d9481e' : a.pagerank > 0.028 ? (isNight ? '#f05a2b' : '#d9481e') : a.pagerank > 0.015 ? (isNight ? '#dca030' : '#b87d14') : (isNight ? '#6fa3cf' : '#1b4d7a')
+          const rq = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), nrm)
+          const isHot = hovered === a.iata || selected?.iata === a.iata
+          const col = isHot ? '#ffffff' : a.pagerank > 0.028 ? '#ff5722' : a.pagerank > 0.015 ? '#e5be67' : '#9cb3c9'
           return (
             <group key={a.iata}>
               <mesh
-                position={mid}
+                position={p.clone().add(nrm.clone().multiplyScalar(h / 2))}
                 quaternion={q}
-                castShadow
                 onPointerOver={(e) => { e.stopPropagation(); setHovered(a.iata); document.body.style.cursor = 'pointer' }}
                 onPointerOut={() => { setHovered(null); document.body.style.cursor = 'auto' }}
                 onClick={(e) => {
@@ -186,24 +306,26 @@ function StudioGlobeScene({
                   onSelectHub?.(a)
                 }}
               >
-                <cylinderGeometry args={[isActive ? 0.022 : 0.011, isActive ? 0.028 : 0.018, h, 8]} />
-                <meshStandardMaterial color={col} roughness={0.32} metalness={0.35} />
+                <cylinderGeometry args={[0.0035, isHot ? 0.014 : 0.0085, h, 8]} />
+                <meshBasicMaterial color={col} transparent opacity={isHot ? 1 : 0.88} />
               </mesh>
-              <mesh position={p.clone().add(nrm.clone().multiplyScalar(0.006))} quaternion={new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), nrm)}>
-                <ringGeometry args={[0.022, 0.036, 18]} />
-                <meshBasicMaterial color={col} transparent opacity={isActive ? 0.95 : 0.45} side={THREE.DoubleSide} />
+              <mesh position={p.clone().add(nrm.clone().multiplyScalar(h))} >
+                <sphereGeometry args={[isHot ? 0.024 : 0.012, 10, 10]} />
+                <meshBasicMaterial color={col} />
+              </mesh>
+              <mesh position={p.clone().add(nrm.clone().multiplyScalar(0.004))} quaternion={rq}>
+                <ringGeometry args={[0.015, isHot ? 0.042 : 0.024, 24]} />
+                <meshBasicMaterial color={col} transparent opacity={isHot ? 0.95 : 0.42} side={THREE.DoubleSide} />
               </mesh>
               {selected?.iata === a.iata && (
-                <Html portal={overlayRef} position={p.clone().add(nrm.clone().multiplyScalar(h + 0.14))} center>
-                  <div className="pointer-events-auto aero-hud rounded-xl px-3 py-2 text-xs min-w-[165px]">
+                <Html portal={overlayRef} position={p.clone().add(nrm.clone().multiplyScalar(h + 0.16))} center>
+                  <div className="pointer-events-auto ti-panel reticle-box px-3 py-2 text-[11px] font-mono-num min-w-[170px]">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-display font-bold text-sm" style={{ color: 'var(--ink)' }}>{a.iata}</span>
-                      <button onClick={() => setSelected(null)} className="text-[10px] font-mono-num px-1.5 py-0.5 rounded bg-black/10 hover:bg-black/20">x</button>
+                      <span className="font-display font-bold text-sm text-[#e5be67]">{a.iata}</span>
+                      <button onClick={() => setSelected(null)} className="text-[#787e87] hover:text-white">×</button>
                     </div>
-                    <div className="text-[11px]" style={{ color: 'var(--ink-muted)' }}>{a.city}</div>
-                    <div className="font-mono-num text-[11px] mt-1 font-semibold" style={{ color: 'var(--signal)' }}>
-                      {(a.total_flights / 1e6).toFixed(2)}M flights, PR {a.pagerank.toFixed(3)}
-                    </div>
+                    <div className="text-[#b8bcc2]">{a.city}</div>
+                    <div className="text-[#f2f1ec] mt-1">{(a.total_flights / 1e6).toFixed(2)}M flights · PR {a.pagerank.toFixed(3)}</div>
                   </div>
                 </Html>
               )}
@@ -211,24 +333,19 @@ function StudioGlobeScene({
           )
         })}
 
-        {flightPaths.map((fp, i) => (
-          <group key={i}>
-            <primitive object={fp.line} />
-            {fp.hasPlane && (
-              <group ref={(el) => { planeRefs.current[i] = el }}>
-                <primitive object={planeModels[i]} />
-              </group>
-            )}
-          </group>
-        ))}
-
-        {ripples.map((rp, idx) => (
-          <mesh key={rp.id} ref={(el) => { rippleMeshRefs.current[idx] = el }} position={rp.pos} quaternion={rp.quat}>
-            <ringGeometry args={[0.04, 0.068, 32]} />
-            <meshBasicMaterial color={isNight ? '#f05a2b' : '#d9481e'} transparent opacity={0.85} side={THREE.DoubleSide} />
+        {/* Touch-spawned expanding 3D surface shockwave rings */}
+        {ripples.map((rp, i) => (
+          <mesh key={rp.id} ref={(el) => { rippleRefs.current[i] = el }} position={rp.pos} quaternion={rp.quat}>
+            <ringGeometry args={[0.03, 0.052, 48]} />
+            <meshBasicMaterial color="#e5be67" transparent opacity={0.9} side={THREE.DoubleSide} blending={THREE.AdditiveBlending} />
           </mesh>
         ))}
       </group>
+
+      {/* Atmospheric Fresnel Rayleigh Rim Halo */}
+      <mesh material={atmosMat} scale={1.12}>
+        <sphereGeometry args={[R, 64, 64]} />
+      </mesh>
     </group>
   )
 }
@@ -236,28 +353,23 @@ function StudioGlobeScene({
 export const HeroOrbScene: React.FC<{
   airports: AirportNode[]
   routes: RouteEdge[]
-  isNight?: boolean
   onSelectHub?: (hub: AirportNode) => void
   className?: string
-}> = ({ airports, routes, isNight = false, onSelectHub, className = '' }) => {
+}> = ({ airports, routes, onSelectHub, className = '' }) => {
   const overlayRef = useRef<HTMLDivElement>(null)
-  const bg = isNight ? '#15181c' : '#e4eaf0'
-
   return (
     <div className={`relative w-full h-full stage-3d ${className}`}>
-      <Canvas shadows="percentage" camera={{ position: [0.25, 0.95, 6.85], fov: 38 }} dpr={[1, 2]} gl={{ antialias: true, powerPreference: 'high-performance' }}>
-        <color attach="background" args={[bg]} />
-        <fog attach="fog" args={[bg, 10, 20]} />
-        <ambientLight intensity={isNight ? 0.55 : 0.72} />
-        <directionalLight position={[6, 8, 5]} intensity={isNight ? 1.5 : 2.1} color={isNight ? '#ffe8d6' : '#fff8ee'} castShadow shadow-mapSize-width={1024} shadow-mapSize-height={1024} />
-        <directionalLight position={[-6, -2, -5]} intensity={isNight ? 0.6 : 0.65} color={isNight ? '#7da6cf' : '#c3d9ee'} />
-        <Environment resolution={256}>
-          <Lightformer form="rect" intensity={isNight ? 1.2 : 2.4} position={[0, 6, 4]} scale={[12, 4, 1]} color="#fffaf2" />
-          <Lightformer form="circle" intensity={isNight ? 0.8 : 1.4} position={[-6, 3, -3]} scale={6} color="#b8d4ee" />
-        </Environment>
-        <StudioGlobeScene airports={airports} routes={routes} isNight={isNight} overlayRef={overlayRef} onSelectHub={onSelectHub} />
-        <ContactShadows position={[1.18, -2.18, 0]} opacity={isNight ? 0.55 : 0.30} scale={11} blur={2.4} far={5} frames={1} color={isNight ? '#000000' : '#1b3550'} />
-        <OrbitControls enableZoom minDistance={4.2} maxDistance={10.5} enablePan={false} enableDamping dampingFactor={0.07} />
+      <Canvas
+        camera={{ position: [0.25, 0.85, 6.25], fov: 38 }}
+        dpr={[1, 2]}
+        gl={{ antialias: true, powerPreference: 'high-performance', toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.12 }}
+      >
+        <color attach="background" args={['#07080a']} />
+        <Stars radius={60} depth={40} count={2600} factor={2.1} saturation={0.05} fade speed={0.25} />
+        <React.Suspense fallback={null}>
+          <SatelliteEarthScene airports={airports} routes={routes} overlayRef={overlayRef} onSelectHub={onSelectHub} />
+        </React.Suspense>
+        <OrbitControls enableZoom minDistance={3.6} maxDistance={9.5} enablePan={false} enableDamping dampingFactor={0.06} />
       </Canvas>
       <div ref={overlayRef} className="pointer-events-none absolute inset-0 overflow-hidden" />
     </div>
