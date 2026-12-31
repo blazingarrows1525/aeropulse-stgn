@@ -172,5 +172,5 @@
     "audit_dep_delay_min"
   ],
   "stgnn_fused": true,
-  "elapsed_s": 62.2
+  "elapsed_s": 73.1
 }

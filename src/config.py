@@ -214,8 +214,11 @@ T2H_EXCLUDED_SUBSTRINGS = (
     "origin_wind_delta_3h", "origin_vis_delta_3h", "origin_fcat_delta_3h", "origin_speci_sum_4h",
     "dest_wind_delta_3h", "dest_vis_delta_3h", "dest_fcat_delta_3h",
     "origin_headwind_ms", "origin_crosswind_ms", "dest_headwind_ms", "dest_crosswind_ms",
-    "orig_roll_1h_", "dest_roll_1h_", "origin_wx_severity", "dest_wx_severity",
-    "prior_leg_arr_delay_min", "prior_leg_slack_ratio", "prior_leg_is_late15",
+    "origin_wx_severity", "dest_wx_severity",
+    # Every prior_leg_* column encodes whether the inbound aircraft had landed by
+    # the scheduled departure (turnaround is NULL-filled when it had not), and the
+    # rolling windows end at T-1h. Neither is known two hours out.
+    "prior_leg_", "_roll_", "upstream_neighbor", "stgnn_",
 )
 
 
@@ -229,3 +232,30 @@ def get_t2h_features(cols: list[str]) -> list[str]:
 
 
 SEED = 42
+
+
+# Inputs the live API can actually observe for a future flight: the timetable, the
+# inbound aircraft, current METARs at both ends, and train-period lookups. Weather
+# history, rolling congestion and ST-GNN state have no live source, so the served
+# model is trained without them instead of being fed invented values.
+_SERVE_WX = (
+    "temp_c", "dewpoint_c", "relative_humidity_pct", "wind_speed_ms", "wind_gust_ms",
+    "visibility_m", "ceiling_m", "ceiling_unlimited", "sea_level_pressure_hpa",
+    "sky_cover_oktas", "thunderstorm", "snow", "freezing_precip", "fog", "rain",
+    "flight_category_ordinal",
+)
+SERVE_FEATURES = [
+    "operating_carrier", "origin_iata", "dest_iata",
+    "crs_elapsed_min", "distance_miles", "sched_block_speed",
+    "dep_hour_sin", "dep_hour_cos", "arr_hour_sin", "arr_hour_cos",
+    "dow_sin", "dow_cos", "doy_sin", "doy_cos", "month_sin", "month_cos",
+    "is_weekend", "is_redeye", "is_morning_bank", "is_evening_bank",
+    "prior_leg_available", "prior_leg_arr_delay_min", "prior_leg_turnaround_min",
+    "prior_leg_slack_ratio", "prior_leg_is_late15", "prior_leg_tight_turn",
+    *[f"wx_origin_{c}" for c in _SERVE_WX],
+    *[f"wx_dest_{c}" for c in _SERVE_WX],
+    "origin_headwind_ms", "origin_crosswind_ms", "dest_headwind_ms", "dest_crosswind_ms",
+    "te_carrier_del15", "te_origin_del15", "te_dest_del15", "te_route_del15",
+    "te_route_mean_arr_delay", "te_carrier_hour_del15", "te_origin_month_del15",
+    "orig_pagerank", "dest_pagerank", "orig_degree", "dest_degree",
+]

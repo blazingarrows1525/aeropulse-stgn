@@ -1,144 +1,91 @@
-<p align="center">
-  <img src="docs/assets/v3_orbit.png" alt="AeroPulse ST-GNN — Photorealistic NASA Satellite 3D Earth" width="100%" />
-</p>
+<p align="center"><a href="https://aeropulse-stgnn.vercel.app"><img src="docs/assets/home.jpg" alt="AeroPulse: an airliner above a morning cloud deck, with the headline Know it's late before it leaves" width="100%"></a></p>
 
-<p align="center">
-  <a href="https://aeropulse-stgnn.vercel.app"><strong>Launch Live 3D Operations Studio</strong></a> &nbsp;|&nbsp;
-  <a href="https://aeropulse-api-two.vercel.app/docs"><strong>Live FastAPI Docs</strong></a> &nbsp;|&nbsp;
-  <a href="#3d-operations-suite-real-webgl-captures">3D Views</a> &nbsp;|&nbsp;
-  <a href="#8-model-ensemble--sota-dl-benchmarks">0.8639 Leaderboard</a> &nbsp;|&nbsp;
-  <a href="#graphify-codebase--dependency-network">Graphify Network</a> &nbsp;|&nbsp;
-  <a href="#langgraph--langchain-multi-agent-copilot">LangGraph Copilot</a>
-</p>
+<h1 align="center">AeroPulse</h1>
 
-<p align="center">
-  <img src="https://img.shields.io/badge/Corpus-115.7M_Records_(US%2BEU)-0e1014?style=flat-square" alt="115.7M" />
-  <img src="https://img.shields.io/badge/CSV_Equivalent-71.5%2B_GB-e5be67?style=flat-square" alt="71.5GB" />
-  <img src="https://img.shields.io/badge/2025_Test_ROC--AUC-0.8639-ff5722?style=flat-square" alt="AUC 0.8639" />
-  <img src="https://img.shields.io/badge/Models-8--Model_Stack_%2B_ST--GATv2-58b98e?style=flat-square" alt="8 models" />
-  <img src="https://img.shields.io/badge/Copilot-LangGraph_6--Node-9cb3c9?style=flat-square" alt="LangGraph" />
-  <img src="https://img.shields.io/badge/Graphify-317_Nodes_%2F_483_Edges-0e1014?style=flat-square" alt="Graphify" />
-</p>
+<p align="center">Forecasts US flight delays before departure, and shows you why.<br>
+<a href="https://aeropulse-stgnn.vercel.app"><b>Open the site</b></a> &nbsp;|&nbsp; <a href="https://aeropulse-api-two.vercel.app/docs"><b>API docs</b></a></p>
 
----
+## The weather you see is the weather the model gets
 
-**AeroPulse** is a zero-leakage spatio-temporal aviation delay intelligence platform rebuilt from a leaked 2015 `LogisticRegression` baseline (`flights.csv`). Powered by **NASA Blue Marble + Night City Lights GLSL shaders**, **custom GLSL wave-contour fields**, **Graph WaveNet + ST-GATv2**, **TabM (ICLR 2025)**, **DCNv2**, **FT-Transformer**, **ResNet-PLR Multi-Task**, **BiGRU-Attention**, **GPU GBDTs**, **Conformalized Quantile Regression (CQR)**, **TreeSHAP**, and a **6-node LangGraph + LangChain Dispatch Copilot**.
+<img src="docs/assets/storm.webp" alt="A thunderstorm arriving at the gate while the split-flap board turns from 86 percent to 96 percent chance of delay" width="100%">
 
-> **Live Frontend:** **https://aeropulse-stgnn.vercel.app** &nbsp;·&nbsp; **Live Backend API (Vercel OCI Container):** **https://aeropulse-api-two.vercel.app** (`/api/health` · `/api/predict` · `/api/agent/dispatch` · `/docs`)
->
-> Deep links: `?tab=airspace` · `?tab=shockwave` · `?tab=predict` · `?tab=arena` · `?tab=agent` &nbsp;·&nbsp; Model weights: [Release `v2.0-models`](https://github.com/blazingarrows1525/aeropulse-stgn/releases/tag/v2.0-models)
+Pick a flight and the aircraft at the gate sits in the conditions used for its forecast: live airport weather, or a storm you switch on. Every change asks the model again. If the server cannot answer, the board goes blank and says so. Nothing on the page is estimated in the browser.
 
----
+## See delay move
 
-## 3D Operations Suite (Real WebGL Captures)
+<img src="docs/assets/network.jpg" alt="Relief map of the United States on 16 February 2025, with tall red pins over the northeast and Florida" width="100%">
 
-Styled in **Obsidian Titanium & Tungsten Gold** (`#07080A` neutral carbon, `#E5BE67` tungsten champagne gold, `#FF5722` flight-test alert, `#58B98E` radar sage) with **real cursor-tracking magnetic buttons**, **expanding touch ripples**, **live UTC clock**, and optional **Web Audio mechanical click feedback**.
+Replay three real storm days from 2025 hour by hour, or hold departures at a hub and watch a graph neural network estimate what reaches the rest of the country. Pin height and colour are the delay; the ring at the base is the flight category.
 
-| Satellite US Airspace Twin (`?tab=airspace`) | GLSL Counterfactual Shockwave (`?tab=shockwave`) |
-| :---: | :---: |
-| <img src="docs/assets/v3_airspace.png" alt="NASA Satellite US Airspace Operations Twin" width="100%" /> | <img src="docs/assets/v3_shockwave.png" alt="GLSL Contour Shockwave Wave Field" width="100%" /> |
-| *Cropped NASA night lights + daylight shaders, flowing GLSL route pulses, 2025 storm replay, pulsing storm radar rings, and OpenSky ADS-B.* | *Real-time `128×84` GPU vertex-displaced contour field + Graph WaveNet forward-pass cascade spires & glowing laser tubes.* |
+## How good is it?
 
-| Orbital Risk Gyroscope & Predictor (`?tab=predict`) | 3D Model Monoliths & Leaderboard (`?tab=arena`) |
-| :---: | :---: |
-| <img src="docs/assets/v3_predictor.png" alt="3D Orbital Gyroscope Predictor" width="100%" /> | <img src="docs/assets/v3_arena.png" alt="3D Model Monoliths" width="100%" /> |
-| *Machined titanium gimbal rings, geodesic wireframe risk core, weather particle field, CQR intervals, Consensus & local TreeSHAP.* | *17 evaluated models & ablations as metallic 3D monoliths (wireframe = INVALID leaked baseline) + 3D `A_adp` adjacency city.* |
+<img src="docs/assets/evidence.jpg" alt="A runway used as an accuracy scale. The full research stack stands at 0.867; a leaked score stands past a yellow closed-runway cross" width="100%">
 
-| LangGraph 6-Node Dispatch Copilot (`?tab=agent`) | Graphify Codebase & Dependency Network |
-| :---: | :---: |
-| <img src="docs/assets/v3_copilot.png" alt="LangGraph 6-Node Copilot" width="100%" /> | <img src="docs/assets/graphify_network.png" alt="Graphify Dependency Network" width="100%" /> |
-| *Stateful `StateGraph` (`src/ops_agent.py`) orchestrating live NOAA METAR, GBDT/CQR, shockwave cascades, audit, and policy.* | *Indexed live via **Graphify MCP** (**`317` nodes · `483` edges · `18` communities**, AST import/export verified).* |
+The runway is the scale. Everything was trained on flights up to June 2024 and scored once on 450,000 flights from January to July 2025.
 
----
+| Model | Trained on | ROC-AUC | ROC-AUC, inbound landed |
+| :--- | ---: | ---: | ---: |
+| **Full research stack** | up to 12M | **0.867** | **0.826** |
+| XGBoost, deep trees | 12M | 0.866 | 0.824 |
+| ResNet-PLR neural network | 12M | 0.865 | 0.823 |
+| XGBoost, smaller sample | 1.6M | 0.861 | 0.818 |
+| **Live forecast on the site** | 12M | 0.849 | 0.801 |
+| Two hours before departure | 12M | 0.700 | 0.684 |
+| Original 2015 notebook, corrected | 0.3M | 0.587 | |
 
-## 8-Model Ensemble & SOTA DL Benchmarks
+**Read the last column.** On 7% of flights the inbound aircraft has not landed by departure time, and 88% of those run late. They are easy calls that flatter any overall score, so the harder number is shown beside it.
 
-Untouched 2025 temporal test split (**`n = 450,000` flights**, base rate `22.89%`, **Train** `2019–2024-06` → **Val/CQR** `2024-07..12` → **Test** `2025-01..07`).
+**Why the live forecast scores lower.** The research models also read the last few hours of congestion at every airport. There is no live feed for that, so the served model is trained without it rather than fed invented values. Its 8-in-10 range held for 79% of 2025 flights.
 
-<p align="center">
-  <img src="docs/assets/model_audit_board.png" alt="Hard Audit and Untouched 2025 Test Leaderboard" width="100%" />
-</p>
+### What the audits caught
 
-| Model | Family | Horizon | ROC-AUC | PR-AUC | LogLoss | Brier | ECE | F1* |
-| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| **AeroPulse 8-Model Meta-Stack** | GBDT + DL + ST-GNN Stack | T-0 | **`0.8639`** | **`0.7496`** | **`0.3438`** | **`0.1032`** | `0.0028` | **`0.6665`** |
-| **AeroPulse 6-Model Logit-Stack** | GBDT + DL + ST-GNN Stack | T-0 | `0.8638` | `0.7493` | `0.3440` | `0.1033` | **`0.0023`** | `0.6662` |
-| XGBoost GPU (`CUDA hist` + ST-GNN) | GBDT GPU | T-0 | `0.8615` | `0.7456` | `0.3466` | `0.1041` | `0.0045` | `0.6642` |
-| CatBoost GPU (Oblivious + ST-GNN) | GBDT GPU | T-0 | `0.8607` | `0.7446` | `0.3474` | `0.1044` | `0.0037` | `0.6637` |
-| **FT-Transformer** (`373,538` params) | Deep Learning (Transformer) | T-0 | `0.8603` | `0.7434` | `0.3483` | `0.1046` | `0.0091` | `0.6626` |
-| LightGBM (GOSS/Hist + ST-GNN) | GBDT | T-0 | `0.8600` | `0.7430` | `0.3485` | `0.1047` | `0.0062` | `0.6624` |
-| **ResNet-PLR Multi-Task** (`2.08M` params) | Deep Learning (Multi-Task) | T-0 | `0.8580` | `0.7389` | `0.3531` | `0.1059` | `0.0171` | `0.6587` |
-| **TabM** *(ICLR 2025, `k=24`, `820,680` params)* | Deep Learning (BatchEnsemble) | T-0 | `0.8567` | `0.7373` | `0.3526` | `0.1060` | `0.0100` | `0.6581` |
-| **BiGRU-Attention Seq** (`223,299` params) | Deep Learning (Sequence) | T-0 | `0.8566` | `0.7363` | `0.3528` | `0.1062` | `0.0060` | `0.6560` |
-| **DCNv2** (`346,858` params) | Deep Learning (Cross Net) | T-0 | `0.8523` | `0.7284` | `0.3576` | `0.1078` | `0.0051` | `0.6519` |
-| LightGBM *(Ablation: NO ST-GNN)* | GBDT Ablation | T-0 | `0.8520` | `0.7300` | `0.3580` | `0.1080` | `0.0152` | `0.6484` |
-| Logistic Regression (Clean T-0 Rich) | Linear Baseline | T-0 | `0.8267` | `0.6839` | `0.3858` | `0.1176` | `0.0042` | `0.6184` |
-| LightGBM (T-2h Early Planning, 65 feats) | Horizon Ablation | T-2h | `0.7981` | `0.6453` | `0.4083` | `0.1262` | `0.0160` | `0.5638` |
-| Legacy 2015 LogReg (Leak-Free Audit) | Legacy Baseline | T-0 (2015) | `0.5870` | `0.2177` | `0.4695` | — | — | `0.0000` |
-| *Legacy 2015 LogReg (LEAKED — INVALID)* | *Post-Dep Leakage* | *INVALID* | *`0.8936`* | *`0.8646`* | *`0.4612`* | — | — | *`0.7478`* |
-| *XGBoost Task-B (+Known DepDelay)* | *Gate-Hold Operational* | *T-0 Hold* | *`0.9497`* | *`0.9088`* | *`0.2001`* | *`0.0569`* | *`0.0036`* | *`0.8263`* |
+- **The original notebook scored 0.894 by cheating.** It used the actual departure delay, which nobody knows before departure. Without it: 0.587.
+- **Our own two-hour model leaked too.** It could see whether the inbound aircraft had landed. It was published at 0.798; the honest figure is 0.700.
+- **The live API used to score the wrong hour.** It passed UTC to models trained on local time.
+- **Missing readings were stored as extremes.** A station with no snow report was recorded as having 100 cm. Seventeen columns were affected. Every model that reads them was retrained. Accuracy hardly moved (the full stack stayed at 0.867), because the models had learned to read those extremes as "missing".
 
-### Spatio-Temporal Architecture Head-to-Head (`100` US Airports × `57,696` Hours)
+Each of these now has a test in [`tests/`](tests).
 
-| Architecture | Params | Test `h+1h` `del15` MAE | Test `h+1h` `R²` | Test `h+3h` `R²` | Test `h+6h` `R²` |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| **Graph WaveNet** (Multi-Support Diffusion + Dilated TCN) | `212,889` | `0.1288` | **`0.4700`** | **`0.3837`** | **`0.3335`** |
-| **ST-GATv2** (Dynamic Multi-Head Graph Attention v2) | `29,622` | **`0.1286`** | `0.3113` | `0.2151` | `0.1406` |
-| Persistence Baseline | — | `0.1662` | `-0.1668` | `-0.7789` | `-1.4999` |
+## Ask dispatch
 
-- **ST-GNN Fusion Lift:** Adding strictly lagged Graph WaveNet forecasts lifts LightGBM **`+0.0080` ROC-AUC / `+0.0131` PR-AUC**, cutting ECE by **`59%`**.
-- **8-Model Meta-Stack Weights:** `XGBoost GPU 25.3%`, `FT-Transformer 20.5%`, `LightGBM 18.0%`, `ResNet-PLR MT 17.7%`, `CatBoost GPU 10.6%`, `BiGRU-Attn 7.9%` (`53.9%` GBDT / `46.1%` DL).
+<img src="docs/assets/dispatch.jpg" alt="The dispatch assistant answering a question about a storm in Atlanta, with the steps it took" width="100%">
 
-<p align="center">
-  <img src="docs/assets/stgnn_shockwave_map.png" alt="Graph WaveNet Learned Adjacency and ATL +120m Shockwave" width="100%" />
-</p>
+A LangGraph agent reads the question and visits only the tools it needs: weather, forecast, ripple or evidence. No language model writes the answer, so every figure comes from a model, a weather report or a saved evaluation.
 
-<p align="center">
-  <img src="docs/assets/cqr_shap_lakehouse.png" alt="CQR Weather Intervals, Global TreeSHAP Drivers, and Monthly Delay Trend" width="100%" />
-</p>
+## The code, as an enroute chart
 
----
+<img src="docs/assets/code_chart.png" alt="The codebase drawn as an aeronautical chart: files are navigation fixes and imports are airways" width="100%">
 
-## Global Lakehouse Expansion (`115.7M` Total Records · `~71.5+ GB` CSV Equiv.)
+Mapped with Graphify and drawn by [`scripts/draw_code_chart.py`](scripts/draw_code_chart.py). Triangles are files, sized by what they contain. Airways are imports and calls.
 
-| Corpus | Period | Records | Compressed | CSV Equiv. | Role |
-| :--- | :--- | ---: | ---: | ---: | :--- |
-| **`Arimancy/bts-flights-weather`** (US, 211 cols) | 2019–2025-07 | `42,839,977` | `4.32 GB` ZSTD Parquet | **`~56.85 GB`** | Primary lakehouse, graph, ST-GNN tensor, ML/DL splits |
-| **NOAA ISD Hourly Weather** (386 airports) | 2019–2025 | `22,285,324` | `257.8 MB` Parquet | — | Atmospheric features (`T0`, `T-1h`, `T-3h`, `T-6h`) |
-| **`Zenodo-ML` US Flights + Weather** (54 cols) | 2018–2024 | `45,968,068` | `1.30 GB` Parquet | **`~11.01 GB`** | Historical 2018 expansion & cross-check *(overlaps 2019–2024)* |
-| **`flight-delays-europe-2023-2025`** (24 cols) | 2023–2025 | `15,300,770` | `750.6 MB` Parquet | **`~3.06 GB`** | Cross-continent European generalization corpus |
-| **`rwcitek/bts` Extension** | 2025-08..2026-05 | `5,804,311` | Parquet | — | Post-training monitoring (`del15=21.38%`) |
-| **Legacy `flights.csv`** | 2015 | `5,819,079` | `565.0 MB` CSV | `0.55 GB` | Hard audit reproduction (`AUDIT-01`–`AUDIT-10`) |
+## Data
 
-> **Honest Compute Accounting:** DuckDB analytics, airport graph topology (`91.0%` origin coverage), Empirical-Bayes train-only target encodings, lagged congestion, and the `57,696×100×20` ST-GNN tensor ran over all **42.84M** primary flights. GBDTs trained on `1.6M` train / `350k` val / `450k` test temporal rows; tabular DL models (`FT-Transformer`, `ResNet-PLR MT`, `BiGRU-Attn`, `TabM`, `DCNv2`) trained on `1.0M` train rows (CUDA AMP).
+| Source | Period | Rows | Used for |
+| :--- | :--- | ---: | :--- |
+| US flights joined to hourly weather | 2019 to Jul 2025 | 42,839,977 | Training, validation, test, airport graph |
+| NOAA hourly airport weather | 2019 to 2025 | 22,285,324 | Weather features |
+| US flights | Aug 2025 to May 2026 | 5,804,311 | Held for drift checks |
+| US flights | 2018 to 2024 | 45,968,068 | Downloaded, not yet trained on |
+| European flights | 2023 to 2025 | 15,300,770 | Downloaded, not yet trained on |
+| 2015 Kaggle file | 2015 | 5,819,079 | Reproducing the original notebook |
 
----
+The airport graph, congestion history and lookups use all 42.8 million flights. The largest models train on a 12 million sample of them. The data stays out of this repository; `scripts/01_download_lakehouse.py` and `scripts/02_expand_global_lakehouse.py` fetch it.
 
-## LangGraph + LangChain Multi-Agent Copilot
+## Run it
 
-[`src/ops_agent.py`](src/ops_agent.py) compiles a real 6-node `langgraph.graph.StateGraph` exposed at `POST /api/agent/dispatch`:
+```bash
+# API, on :8000
+pip install -r backend/requirements.txt
+mkdir -p models && curl -L https://github.com/blazingarrows1525/aeropulse-stgn/releases/download/v3.0-models/aeropulse-serve-models.tar.gz | tar -xz -C models
+uvicorn backend.main:app --port 8000
 
-`router` → `weather_agent` *(live NOAA METAR)* → `forecast_agent` *(GBDT/CQR/TreeSHAP)* → `shockwave_agent` *(Graph WaveNet tensor)* → `audit_agent` *(legacy audit & leaderboard)* → `policy_agent` *(asymmetric-cost recommendation)*
+# Site, on :5173
+cd frontend && npm install && npm run dev
 
-Live in production at `POST https://aeropulse-api-two.vercel.app/api/agent/dispatch` — verified HTTP `200` returning live NOAA METAR, GBDT/CQR/TreeSHAP inference, Graph WaveNet cascades, audit stats, and deterministic briefs with full per-node execution trace.
-
----
-
-## Quickstart & Verification
-
-```powershell
-# 1. Run leakage + API test suite (9/9 passed)
-.venv\Scripts\python.exe -m pytest tests/ -v
-
-# 2. Launch FastAPI backend (includes POST /api/agent/dispatch + live NOAA METAR + OpenSky)
-.venv\Scripts\python.exe -m uvicorn backend.main:app --host 0.0.0.0 --port 8000
-
-# 3. Launch Obsidian Titanium 3D Web Frontend (1.6 MB bundle, 6.8s Vite build)
-Push-Location frontend; npm install; npm run dev; Pop-Location
-
-# 4. Launch Streamlit 3D Studio
-.venv\Scripts\python.exe -m streamlit run streamlit_app.py
-
-# 5. Reproduce Next-Gen DL Zoo (TabM + DCNv2 + ST-GATv2)
-.venv\Scripts\python.exe -m src.train_nextgen_dl
+# Tests
+pip install duckdb pytest && python -m pytest tests
 ```
+
+To retrain from raw data: `python -m src.run_pipeline`, then `python -m src.extract_fullscale`, `python -m src.train_fullscale` and `python -m src.export_serving`. The full-scale models took about 35 minutes on a laptop RTX 3060.
+
+The 3D scenes are Three.js. The aircraft, clouds, terrain model and airfield are generated in [`frontend/src/world`](frontend/src/world), with no stock models. State outlines come from [us-atlas](https://github.com/topojson/us-atlas), elevation from NASA, and type is [B612](https://b612-font.com), drawn for Airbus cockpits, with Overpass.

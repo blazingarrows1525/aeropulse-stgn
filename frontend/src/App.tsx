@@ -1,101 +1,88 @@
-import React, { useEffect, useState } from 'react'
-import { BarChart3, Bot, Globe, PlaneTakeoff, Radio, Volume2, VolumeX, Zap } from 'lucide-react'
-import { loadCoreData } from './lib/api'
-import { setSoundEnabled, triggerTactile } from './lib/feedback'
-import { HeroOrbScene } from './components/HeroOrbScene'
-import { Airspace3DMap } from './components/Airspace3DMap'
-import { ShockwaveLab } from './components/ShockwaveLab'
-import { FlightPredictor } from './components/FlightPredictor'
-import { ResearchLab } from './components/ResearchLab'
-import { AgentCopilot } from './components/AgentCopilot'
-import { MagneticButton, TactileCard } from './components/TactileCard'
+import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { loadCore, type Core } from './lib/api'
+import { press, setSound, soundOn } from './lib/feedback'
+import { ApronScene, type ApronWeather } from './world/ApronScene'
+import { CruiseScene, type Shot } from './world/CruiseScene'
+import { NetworkScene, type Pins } from './world/NetworkScene'
+import { RunwayScene } from './world/RunwayScene'
+import { Stage, fairSky, skyTarget, stage } from './world/Stage'
+import * as THREE from 'three'
+import { DispatchView } from './views/DispatchView'
+import { EvidenceView, evidenceMarks } from './views/EvidenceView'
+import { ForecastView } from './views/ForecastView'
+import { HOME_SHOTS, Home } from './views/Home'
+import { NetworkView } from './views/NetworkView'
 
-type Tab = 'overview' | 'airspace' | 'shockwave' | 'predict' | 'arena' | 'agent'
+export type View = 'home' | 'forecast' | 'network' | 'evidence' | 'dispatch'
+const NAV: [View, string][] = [['forecast', 'Forecast'], ['network', 'Network'], ['evidence', 'Evidence'], ['dispatch', 'Dispatch']]
+// Addresses used by the previous version keep working.
+const OLD: Record<string, View> = { overview: 'home', airspace: 'network', shockwave: 'network', predict: 'forecast', arena: 'evidence', agent: 'dispatch' }
+const read = (): View => { const q = new URLSearchParams(location.search).get('tab') ?? 'home'; return (OLD[q] ?? (['home', ...NAV.map((n) => n[0])].includes(q) ? q : 'home')) as View }
+const DISPATCH_SHOT: Shot[] = [{ at: 0, pos: [-46, 9, 60], look: [-1, 0.5, 0], fov: 33 }, { at: 1, pos: [-46, 9, 60], look: [0, 1, 0], fov: 33 }]
+
+const LABEL: Record<View, string> = {
+  home: 'An AeroPulse airliner cruising above a cloud layer in morning light', forecast: 'The aircraft parked at its gate, in the weather used for the forecast', network: 'Relief map of the United States with a pin at each airport',
+  evidence: 'A runway with signs placed by accuracy score', dispatch: 'The aircraft in cruise seen from behind the wing',
+}
+const webgl = () => { try { return !!document.createElement('canvas').getContext('webgl2') } catch { return false } }
+class Guard extends Component<{ children: ReactNode }, { bad: boolean }> { state = { bad: false }; static getDerivedStateFromError() { return { bad: true } } render() { return this.state.bad ? null : this.props.children } }
 
 export default function App() {
-  const [tab, setTab] = useState<Tab>(() => {
-    const q = new URLSearchParams(window.location.search).get('tab')
-    return (q === 'airspace' || q === 'shockwave' || q === 'predict' || q === 'arena' || q === 'agent') ? q : 'overview'
-  })
-  const [soundOn, setSoundOn] = useState(false)
-  const [data, setData] = useState<any>(null)
-  const [err, setErr] = useState<string | null>(null)
-  const [shockHub, setShockHub] = useState('ATL')
-  const [utc, setUtc] = useState(() => new Date().toISOString().slice(11, 19))
+  const [view, setView] = useState<View>(read), [core, setCore] = useState<Core | null>(null), [err, setErr] = useState<string | null>(null), [ready, setReady] = useState(false), [sound, setS] = useState(soundOn)
+  const [wx, setWx] = useState<ApronWeather>({ hour: 17, rain: 0, snow: 0, wind: 3 }), [pins, setPins] = useState<Pins | null>(null), [picked, setPicked] = useState<{ iata: string; n: number } | null>(null), [focus, setFocus] = useState('stack')
+  const can3d = useMemo(webgl, []), drag = useRef<{ x: number; y: number; yaw: number; pitch: number; touch: boolean } | null>(null)
+  const marks = useMemo(() => (core ? evidenceMarks(core) : []), [core])
+  const go = useCallback((v: View) => { if (v === read()) { scrollTo({ top: 0 }); return } history.pushState(null, '', v === 'home' ? '/' : `/?tab=${v}`); setView(v); scrollTo(0, 0) }, [])
 
-  useEffect(() => { loadCoreData().then(setData).catch((e) => setErr(String(e))) }, [])
-  useEffect(() => { const id = window.setInterval(() => setUtc(new Date().toISOString().slice(11, 19)), 1000); return () => window.clearInterval(id) }, [])
+  useEffect(() => { loadCore().then(setCore).catch((e) => setErr(e.message)) }, [])
+  useEffect(() => { const on = () => setView(read()); addEventListener('popstate', on); return () => removeEventListener('popstate', on) }, [])
+  useEffect(() => { if (!core) return; const id = setTimeout(() => setReady(true), 650); return () => clearTimeout(id) }, [core])
+  useEffect(() => {
+    stage.yawTo = stage.pitchTo = stage.yaw = stage.pitch = stage.left = stage.right = stage.bottom = 0
+    if (view === 'home') skyTarget.current = fairSky()
+    if (view === 'dispatch') skyTarget.current = fairSky({ sun: new THREE.Vector3(0.62, 0.17, 0.5), cover: 0.68 })
+    if (view === 'network') skyTarget.current = fairSky({ sun: new THREE.Vector3(-0.55, 0.62, -0.32), cover: 0, base: 400, top: 700 })
+    if (view === 'evidence') skyTarget.current = fairSky({ sun: new THREE.Vector3(0.35, 0.24, 0.72), cover: 0.5, base: 900, top: 1500, scale: 2200 })
+    if (view === 'home' || view === 'dispatch') skyTarget.shadow = 26
+  }, [view])
 
-  const navItems: { id: Tab; label: string; icon: any }[] = [
-    { id: 'overview', label: 'ORBIT', icon: Globe },
-    { id: 'airspace', label: 'AIRSPACE', icon: Radio },
-    { id: 'shockwave', label: 'SHOCKWAVE', icon: Zap },
-    { id: 'predict', label: 'PREDICTOR', icon: PlaneTakeoff },
-    { id: 'arena', label: 'ARENA', icon: BarChart3 },
-    { id: 'agent', label: 'COPILOT', icon: Bot },
-  ]
-  const isHero = tab === 'overview'
+  useEffect(() => {
+    const fit = () => {
+      if ((view as string) === 'home') return // the story drives its own framing
+      const narrow = innerWidth <= 760, box = (q: string) => document.querySelector(q)?.getBoundingClientRect(), l = { forecast: '.gate form', network: '.net .deck', evidence: '.proof .deck' }[view as string]
+      stage.left = !narrow && l ? box(l)?.right ?? 0 : 0
+      stage.right = view === 'dispatch' && !narrow ? innerWidth - (box('.ops .deck')?.left ?? innerWidth) : view === 'forecast' && !narrow ? innerWidth - (box('.gate .out')?.left ?? innerWidth) : 0
+      stage.bottom = narrow && view !== 'home' ? innerHeight * 0.44 : 0
+    }
+    fit(); addEventListener('resize', fit); return () => removeEventListener('resize', fit)
+  }, [view, core])
 
-  return (
-    <div className="min-h-screen w-full bg-[#07080a] text-[#f2f1ec] flex flex-col relative">
-      <header className="sticky top-0 z-50 border-b border-white/8 bg-[#07080a]/82 backdrop-blur-xl">
-        <div className="max-w-[1640px] mx-auto px-4 lg:px-6 h-14 flex items-center justify-between gap-3">
-          <button onClick={() => { setTab('overview'); triggerTactile('switch') }} className="flex items-center gap-2.5 bg-transparent border-0 p-0 cursor-pointer">
-            <span className="w-2.5 h-2.5 rounded-sm bg-[#e5be67] shadow-[0_0_12px_rgba(229,190,103,0.75)]" />
-            <span className="font-display text-sm font-bold tracking-[0.14em] text-[#f2f1ec]">AEROPULSE</span>
-            <span className="hidden md:inline font-mono-num text-[10px] text-[#787e87] pl-2 border-l border-white/15">ST-GNN · OPS</span>
-          </button>
-          <nav className="flex items-center gap-1 overflow-x-auto">
-            {navItems.map(({ id, label, icon: Icon }) => (
-              <MagneticButton key={id} variant={tab === id ? 'active' : 'default'} strength={0.14} className="px-2.5 py-1.5 text-[10px] border-transparent bg-transparent" onClick={() => { setTab(id); triggerTactile('switch') }}>
-                <Icon className="w-3.5 h-3.5" /><span className="hidden sm:inline">{label}</span>
-              </MagneticButton>
-            ))}
-          </nav>
-          <div className="flex items-center gap-3">
-            <div className="hidden xl:flex items-center gap-1.5 font-mono-num text-[10px] text-[#58b98e]"><span className="w-1.5 h-1.5 rounded-full bg-[#58b98e] live-dot" /><span>{utc} UTC</span></div>
-            <MagneticButton className="w-8 h-8 p-0" aria-label="Toggle click audio" onClick={() => { const n = !soundOn; setSoundOn(n); setSoundEnabled(n) }}>
-              {soundOn ? <Volume2 className="w-3.5 h-3.5 text-[#e5be67]" /> : <VolumeX className="w-3.5 h-3.5 text-[#787e87]" />}
-            </MagneticButton>
-          </div>
-        </div>
-      </header>
-      <main className={isHero ? 'flex-1 relative' : 'flex-1 max-w-[1640px] w-full mx-auto px-4 lg:px-6 py-4'}>
-        {err && <div className="m-6 ti-panel p-6 font-mono-num text-xs text-[#ff5722]">TELEMETRY FAULT: {err}</div>}
-        {!data && !err && (
-          <div className="h-[calc(100vh-56px)] flex flex-col items-center justify-center gap-3">
-            <div className="w-9 h-9 rounded-full border border-white/15 border-t-[#e5be67] animate-spin" />
-            <div className="font-mono-num text-[11px] text-[#787e87] tracking-widest">MOUNTING SATELLITE EARTH & TENSOR WEIGHTS</div>
-          </div>
-        )}
-        {data && isHero && (
-          <div className="relative h-[calc(100vh-56px)] min-h-[640px] w-full overflow-hidden">
-            <HeroOrbScene airports={data.airports} routes={data.routes} onSelectHub={(h) => setShockHub(h.iata)} />
-            <div className="pointer-events-none absolute inset-0 cinema-vignette" />
-            <div className="pointer-events-none absolute inset-y-0 left-0 flex flex-col justify-center px-6 sm:px-10 lg:px-16 max-w-[600px]" style={{ background: 'linear-gradient(90deg, rgba(7,8,10,0.94) 0%, rgba(7,8,10,0.72) 60%, rgba(7,8,10,0) 100%)' }}>
-              <div className="inline-flex w-fit items-center gap-2 font-mono-num text-[10px] tracking-[0.18em] text-[#e5be67] mb-5"><span className="w-6 h-[1px] bg-[#e5be67]" />SPATIO-TEMPORAL AVIATION INTELLIGENCE</div>
-              <h1 className="font-display text-5xl lg:text-7xl font-bold tracking-[-0.035em] leading-[0.98] text-[#f2f1ec]">Operational foresight before pushback.</h1>
-              <p className="text-sm lg:text-[15px] text-[#b8bcc2] mt-5 leading-relaxed max-w-[460px]">Zero-leakage delay intelligence across US &amp; European aviation corpora (115.7M flight records, ~71.5 GB CSV equiv.), powered by Graph WaveNet ST-GNN, GPU GBDTs, TabM, FT-Transformer, CQR bounds, and a 6-node LangGraph copilot.</p>
-              <div className="pointer-events-auto flex flex-wrap gap-3 mt-8">
-                <MagneticButton variant="gold" className="px-5 py-2.5" onClick={() => setTab('airspace')}>ENTER AIRSPACE TWIN</MagneticButton>
-                <MagneticButton className="px-5 py-2.5" onClick={() => setTab('shockwave')}>GLSL SHOCKWAVE LAB</MagneticButton>
-                <MagneticButton className="px-5 py-2.5" onClick={() => setTab('agent')}>LANGGRAPH COPILOT</MagneticButton>
-              </div>
-            </div>
-            <div className="absolute bottom-5 left-6 right-6 lg:left-16 lg:right-12 grid grid-cols-2 lg:grid-cols-4 gap-3">
-              <TactileCard className="px-4 py-3"><div className="font-mono-num text-[9px] tracking-[0.14em] text-[#787e87]">2025 TEST ROC-AUC</div><div className="font-display text-2xl font-bold text-[#e5be67] mt-0.5">{data.benchmark.best_roc_auc.toFixed(4)}</div><div className="font-mono-num text-[10px] text-[#58b98e]">vs 0.5870 honest 2015</div></TactileCard>
-              <TactileCard className="px-4 py-3"><div className="font-mono-num text-[9px] tracking-[0.14em] text-[#787e87]">FLIGHT CORPUS</div><div className="font-display text-2xl font-bold mt-0.5">115.7M</div><div className="font-mono-num text-[10px] text-[#787e87]">US + EU · 71.5+ GB equiv.</div></TactileCard>
-              <TactileCard className="px-4 py-3"><div className="font-mono-num text-[9px] tracking-[0.14em] text-[#787e87]">CQR 80% COVERAGE</div><div className="font-display text-2xl font-bold mt-0.5">{(data.conformal.cqr_80.cqr_coverage * 100).toFixed(1)}%</div><div className="font-mono-num text-[10px] text-[#787e87]">q50 MAE {data.conformal.q50_mae_min} min</div></TactileCard>
-              <TactileCard className="px-4 py-3"><div className="font-mono-num text-[9px] tracking-[0.14em] text-[#787e87]">ST-GNN NETWORK R²</div><div className="font-display text-2xl font-bold mt-0.5">{data.stgnn.test_2025_metrics['h+1h'].del15_rate_r2}</div><div className="font-mono-num text-[10px] text-[#787e87]">+{data.benchmark.stgnn_lift_auc.toFixed(4)} fusion lift</div></TactileCard>
-            </div>
-          </div>
-        )}
-        {data && tab === 'airspace' && <Airspace3DMap airports={data.airports} routes={data.routes} replays={data.replays} onSelectHubForShock={(iata) => { setShockHub(iata); setTab('shockwave') }} />}
-        {data && tab === 'shockwave' && <ShockwaveLab airports={data.airports} shockwaveData={data.shockwave} initialHub={shockHub} />}
-        {data && tab === 'predict' && <FlightPredictor airports={data.airports} conformal={data.conformal} benchmark={data.benchmark} />}
-        {data && tab === 'arena' && <ResearchLab overview={data.overview} audit={data.audit} benchmark={data.benchmark} stgnn={data.stgnn} conformal={data.conformal} shapGlobal={data.shapGlobal} ftAttn={data.ftAttn} learnedAdj={data.learnedAdj} />}
-        {data && tab === 'agent' && <AgentCopilot benchmark={data.benchmark} audit={data.audit} shockwave={data.shockwave} airports={data.airports} />}
-      </main>
+  const down = (e: React.PointerEvent) => { if (view === 'network') return; drag.current = { x: e.clientX, y: e.clientY, yaw: stage.yawTo, pitch: stage.pitchTo, touch: e.pointerType === 'touch' } }
+  const move = (e: React.PointerEvent) => { const d = drag.current; if (!d) return; stage.yawTo = Math.max(-1.5, Math.min(1.5, d.yaw - (e.clientX - d.x) * 0.0042)); if (!d.touch) stage.pitchTo = Math.max(-0.45, Math.min(0.6, d.pitch - (e.clientY - d.y) * 0.003)) }
+  const up = () => { drag.current = null; if (view === 'home') stage.yawTo = stage.pitchTo = 0 }
+  const shots = view === 'dispatch' ? DISPATCH_SHOT : HOME_SHOTS
+
+  return <>
+    <div className={`world ${view === 'network' ? 'free' : ''} ${can3d ? '' : 'fallback'}`} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onPointerLeave={up}>
+      {core && can3d && <Guard><Stage label={LABEL[view]}>
+        {(view === 'home' || view === 'dispatch') && <CruiseScene key={view} shots={shots} story={view === 'home'} />}
+        {view === 'forecast' && <ApronScene weather={wx} />}
+        {view === 'network' && pins && <NetworkScene airports={core.airports} routes={core.routes} pins={pins} onPick={(iata) => setPicked((p) => ({ iata, n: (p?.n ?? 0) + 1 }))} />}
+        {view === 'evidence' && <RunwayScene marks={marks} focus={focus} />}
+      </Stage></Guard>}
     </div>
-  )
+    <header className="signs">
+      <button type="button" className="brand" onClick={() => { press(); go('home') }}>AeroPulse</button>
+      <nav aria-label="Main">{NAV.map(([v, t]) => <button key={v} type="button" className="sign" aria-current={v === view ? 'page' : undefined} onPointerDown={() => press()} onClick={() => go(v)}>{t}</button>)}
+        <button type="button" className="sign" aria-pressed={sound} onClick={() => { setSound(!sound); setS(!sound); press() }}>{sound ? 'Sound on' : 'Sound off'}</button></nav>
+    </header>
+    {core && <>
+      {view === 'home' && <Home scores={core.scores} go={go} />}
+      {view === 'forecast' && <ForecastView airports={core.airports} onWeather={setWx} />}
+      {view === 'network' && <NetworkView core={core} onPins={setPins} picked={picked} />}
+      {view === 'evidence' && <EvidenceView core={core} focus={focus} onFocus={setFocus} />}
+      {view === 'dispatch' && <DispatchView />}
+    </>}
+    <div className={`boot ${ready ? 'done' : ''}`} role={err ? 'alert' : 'status'} aria-hidden={ready}>{err ? `${err}. Reload to try again.` : 'AeroPulse'}</div>
+  </>
 }

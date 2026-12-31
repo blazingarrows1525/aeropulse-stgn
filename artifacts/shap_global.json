@@ -1,122 +1,122 @@
 [
   {
-    "feature": "prior_leg_slack_ratio",
-    "mean_abs_shap": 0.44738
+    "feature": "prior_leg_available",
+    "mean_abs_shap": 0.31339
   },
   {
-    "feature": "prior_leg_turnaround_min",
-    "mean_abs_shap": 0.38625
+    "feature": "prior_leg_slack_ratio",
+    "mean_abs_shap": 0.27792
   },
   {
     "feature": "sched_block_speed",
-    "mean_abs_shap": 0.259
+    "mean_abs_shap": 0.23626
   },
   {
     "feature": "orig_stgnn_del15_h1",
-    "mean_abs_shap": 0.24095
-  },
-  {
-    "feature": "orig_stgnn_min_h1",
-    "mean_abs_shap": 0.18571
-  },
-  {
-    "feature": "crs_elapsed_min",
-    "mean_abs_shap": 0.17753
-  },
-  {
-    "feature": "origin_iata",
-    "mean_abs_shap": 0.15579
-  },
-  {
-    "feature": "dest_iata",
-    "mean_abs_shap": 0.13855
-  },
-  {
-    "feature": "dest_stgnn_del15_h3",
-    "mean_abs_shap": 0.13061
+    "mean_abs_shap": 0.22372
   },
   {
     "feature": "prior_leg_arr_delay_min",
-    "mean_abs_shap": 0.10721
+    "mean_abs_shap": 0.21501
+  },
+  {
+    "feature": "orig_stgnn_min_h1",
+    "mean_abs_shap": 0.20669
+  },
+  {
+    "feature": "prior_leg_turnaround_min",
+    "mean_abs_shap": 0.18849
+  },
+  {
+    "feature": "crs_elapsed_min",
+    "mean_abs_shap": 0.1511
+  },
+  {
+    "feature": "origin_iata",
+    "mean_abs_shap": 0.14517
+  },
+  {
+    "feature": "dest_stgnn_del15_h3",
+    "mean_abs_shap": 0.13086
+  },
+  {
+    "feature": "dest_iata",
+    "mean_abs_shap": 0.12616
   },
   {
     "feature": "operating_carrier",
-    "mean_abs_shap": 0.09978
+    "mean_abs_shap": 0.09838
   },
   {
     "feature": "origin_sched_departures_this_hour",
-    "mean_abs_shap": 0.09507
+    "mean_abs_shap": 0.08851
   },
   {
     "feature": "te_route_del15",
-    "mean_abs_shap": 0.08331
-  },
-  {
-    "feature": "upstream_neighbor_del15_3h",
-    "mean_abs_shap": 0.06929
+    "mean_abs_shap": 0.08324
   },
   {
     "feature": "dest_sched_arrivals_this_hour",
-    "mean_abs_shap": 0.06771
+    "mean_abs_shap": 0.06262
+  },
+  {
+    "feature": "upstream_neighbor_del15_3h",
+    "mean_abs_shap": 0.06241
   },
   {
     "feature": "te_carrier_hour_del15",
-    "mean_abs_shap": 0.05915
-  },
-  {
-    "feature": "prior_leg_available",
-    "mean_abs_shap": 0.05878
+    "mean_abs_shap": 0.05662
   },
   {
     "feature": "dest_stgnn_del15_h6",
-    "mean_abs_shap": 0.05661
+    "mean_abs_shap": 0.05033
   },
   {
     "feature": "nas_roll_3h_mean_delay",
-    "mean_abs_shap": 0.04617
-  },
-  {
-    "feature": "wx_dest_ceiling_m",
-    "mean_abs_shap": 0.04202
+    "mean_abs_shap": 0.04281
   },
   {
     "feature": "dep_hour_sin",
-    "mean_abs_shap": 0.03699
+    "mean_abs_shap": 0.04029
+  },
+  {
+    "feature": "wx_dest_ceiling_m",
+    "mean_abs_shap": 0.04023
   },
   {
     "feature": "dest_stgnn_del15_h1",
-    "mean_abs_shap": 0.03266
+    "mean_abs_shap": 0.03167
   },
   {
     "feature": "dest_roll_6h_del15",
-    "mean_abs_shap": 0.03235
+    "mean_abs_shap": 0.03037
   },
   {
     "feature": "orig_stgnn_del15_h3",
-    "mean_abs_shap": 0.03219
-  },
-  {
-    "feature": "wx_origin_temp_c",
-    "mean_abs_shap": 0.02906
-  },
-  {
-    "feature": "wx_dest_relative_humidity_pct",
-    "mean_abs_shap": 0.02873
-  },
-  {
-    "feature": "prior_leg_is_late15",
-    "mean_abs_shap": 0.02673
+    "mean_abs_shap": 0.02903
   },
   {
     "feature": "dest_stgnn_min_h3",
-    "mean_abs_shap": 0.02568
+    "mean_abs_shap": 0.02723
+  },
+  {
+    "feature": "wx_origin_temp_c",
+    "mean_abs_shap": 0.02628
+  },
+  {
+    "feature": "dest_wx_severity",
+    "mean_abs_shap": 0.02601
+  },
+  {
+    "feature": "prior_leg_is_late15",
+    "mean_abs_shap": 0.02546
+  },
+  {
+    "feature": "wx_dest_relative_humidity_pct",
+    "mean_abs_shap": 0.02463
   },
   {
     "feature": "wx_dest_dewpoint_c",
-    "mean_abs_shap": 0.02456
-  },
-  {
-    "feature": "wx_dest_sky_cover_oktas",
-    "mean_abs_shap": 0.02247
+    "mean_abs_shap": 0.02311
   }
 ]

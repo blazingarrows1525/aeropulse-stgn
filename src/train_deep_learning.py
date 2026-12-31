@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import json
 import math
+import os
 import time
 
 import numpy as np
@@ -471,3 +472,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+    os._exit(0)  # results are saved; skip the Windows CUDA teardown crash that fails the pipeline

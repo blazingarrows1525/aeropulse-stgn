@@ -9,7 +9,6 @@ evaluates on the strictly untouched 2025-01..07 TEST SET!
 from __future__ import annotations
 
 import json
-import shutil
 import time
 from pathlib import Path
 
@@ -29,7 +28,6 @@ from sklearn.metrics import (
 
 from src.config import (
     ARTIFACTS_DIR,
-    FRONTEND_DATA_DIR,
     MODELS_DIR,
     PROCESSED_DIR,
     RWCITEK_DIR,
@@ -249,20 +247,6 @@ def main() -> None:
         "cost_curve": cost_curve,
     }
     (ARTIFACTS_DIR / "full_benchmark.json").write_text(json.dumps(benchmark, indent=2), encoding="utf-8")
-
-    # Mirror ALL frontend static JSON artifacts cleanly to frontend/public/data/
-    FRONTEND_DATA_DIR.mkdir(parents=True, exist_ok=True)
-    to_copy = [
-        "legacy_audit.json", "lakehouse_analytics.json", "graph_stats.json",
-        "airports_top100.json", "routes_top260.json", "storm_replays_2025.json",
-        "stgnn_metrics.json", "stgnn_learned_adj.json", "stgnn_shockwave_matrix.json",
-        "conformal_cqr.json", "shap_global.json", "lgbm_gain_importance.json",
-        "ft_transformer_attention.json", "full_benchmark.json", "dataset_splits.json",
-    ]
-    for fn in to_copy:
-        src_p = ARTIFACTS_DIR / fn
-        if src_p.exists():
-            shutil.copy2(src_p, FRONTEND_DATA_DIR / fn)
 
     print(f"[EVAL & EXPORT DONE] {time.time()-t0:.1f}s | Ensemble Test AUC={ens_cal_m['roc_auc']} PR-AUC={ens_cal_m['pr_auc']} ECE={ens_cal_m['ece']} | ST-GNN lift={benchmark['stgnn_lift_auc']:+.5f}", flush=True)
     print("Meta-Stacking Weights:", meta_weights)

@@ -19,3 +19,5 @@ __pycache__/
 *.pyc
 .pytest_cache/
 catboost_info/
+dist_release/
+graphify-out/

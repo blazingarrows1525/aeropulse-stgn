@@ -254,7 +254,7 @@ with tab_pred:
                 k1.metric("P(Delay ≥ 15m)", f"{res['prob_delay_15']*100:.1f}%", res["risk_tier"])
                 k2.metric("Expected Delay", f"{res['expected_delay_min']} min", f"Median q50: {res['quantiles_min']['q50']}m")
                 k3.metric("80% CQR Interval", f"[{res['cqr_80_interval'][0]}m, +{res['cqr_80_interval'][1]}m]", res["decision"]["action"])
-                st.json(res["model_consensus"])
+                st.json(res["quantiles_min"])
                 if res["shap_top10"]:
                     df_sh = pd.DataFrame(res["shap_top10"])
                     fig_s = px.bar(df_sh, x="shap_logit", y="feature", orientation="h", template="plotly_dark",

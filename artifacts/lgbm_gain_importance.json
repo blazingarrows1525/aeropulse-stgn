@@ -1,122 +1,122 @@
 [
   {
-    "feature": "prior_leg_slack_ratio",
-    "gain": 1537588.7
-  },
-  {
-    "feature": "prior_leg_turnaround_min",
-    "gain": 1189566.0
-  },
-  {
-    "feature": "dest_iata",
-    "gain": 440976.3
-  },
-  {
-    "feature": "origin_iata",
-    "gain": 423420.9
-  },
-  {
-    "feature": "orig_stgnn_del15_h1",
-    "gain": 394359.2
-  },
-  {
-    "feature": "orig_stgnn_min_h1",
-    "gain": 322757.5
-  },
-  {
     "feature": "prior_leg_available",
-    "gain": 317715.8
+    "gain": 1247603.2
+  },
+  {
+    "feature": "prior_leg_slack_ratio",
+    "gain": 910547.9
   },
   {
     "feature": "prior_leg_arr_delay_min",
-    "gain": 193212.5
+    "gain": 623389.5
+  },
+  {
+    "feature": "orig_stgnn_del15_h1",
+    "gain": 420004.9
+  },
+  {
+    "feature": "dest_iata",
+    "gain": 403971.9
+  },
+  {
+    "feature": "origin_iata",
+    "gain": 387220.4
+  },
+  {
+    "feature": "prior_leg_turnaround_min",
+    "gain": 374913.5
+  },
+  {
+    "feature": "orig_stgnn_min_h1",
+    "gain": 365370.3
   },
   {
     "feature": "dest_stgnn_del15_h3",
-    "gain": 136729.4
+    "gain": 137202.4
   },
   {
     "feature": "operating_carrier",
-    "gain": 114804.4
+    "gain": 112089.8
   },
   {
     "feature": "orig_stgnn_del15_h3",
-    "gain": 80908.4
-  },
-  {
-    "feature": "dep_hour_sin",
-    "gain": 60267.7
+    "gain": 74182.6
   },
   {
     "feature": "dest_stgnn_min_h3",
-    "gain": 58228.8
+    "gain": 63434.5
+  },
+  {
+    "feature": "dep_hour_sin",
+    "gain": 61253.4
   },
   {
     "feature": "dest_stgnn_del15_h6",
-    "gain": 56618.4
+    "gain": 48748.7
   },
   {
     "feature": "sched_block_speed",
-    "gain": 42376.4
+    "gain": 41561.1
   },
   {
     "feature": "prior_leg_is_late15",
-    "gain": 40782.6
+    "gain": 39235.8
   },
   {
     "feature": "te_route_del15",
-    "gain": 38262.5
-  },
-  {
-    "feature": "te_carrier_hour_del15",
-    "gain": 32749.2
+    "gain": 37540.0
   },
   {
     "feature": "nas_roll_3h_mean_delay",
-    "gain": 29733.0
+    "gain": 31262.7
   },
   {
-    "feature": "crs_elapsed_min",
-    "gain": 22903.0
-  },
-  {
-    "feature": "dest_stgnn_del15_h1",
-    "gain": 21965.4
-  },
-  {
-    "feature": "dest_sched_arrivals_this_hour",
-    "gain": 19363.5
-  },
-  {
-    "feature": "doy_sin",
-    "gain": 18584.7
+    "feature": "te_carrier_hour_del15",
+    "gain": 30339.8
   },
   {
     "feature": "origin_wx_severity",
-    "gain": 18228.0
+    "gain": 21308.0
+  },
+  {
+    "feature": "dest_stgnn_del15_h1",
+    "gain": 20918.0
+  },
+  {
+    "feature": "crs_elapsed_min",
+    "gain": 20644.2
+  },
+  {
+    "feature": "orig_stgnn_min_h3",
+    "gain": 19434.3
+  },
+  {
+    "feature": "dest_sched_arrivals_this_hour",
+    "gain": 17587.8
+  },
+  {
+    "feature": "dest_wx_severity",
+    "gain": 17056.2
   },
   {
     "feature": "dep_hour_cos",
-    "gain": 17297.7
-  },
-  {
-    "feature": "doy_cos",
-    "gain": 16973.3
+    "gain": 15700.1
   },
   {
     "feature": "origin_sched_departures_this_hour",
-    "gain": 16956.1
+    "gain": 15522.8
   },
   {
-    "feature": "wx_dest_relative_humidity_pct",
-    "gain": 16928.4
+    "feature": "doy_sin",
+    "gain": 15329.5
   },
   {
     "feature": "wx_dest_ceiling_m",
-    "gain": 16725.9
+    "gain": 14117.2
   },
   {
-    "feature": "arr_hour_sin",
-    "gain": 16721.8
+    "feature": "wx_dest_relative_humidity_pct",
+    "gain": 14104.9
   }
 ]

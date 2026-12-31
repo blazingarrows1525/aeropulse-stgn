@@ -30,6 +30,18 @@ VAL_SAMPLE_N = 350_000
 TEST_SAMPLE_N = 450_000
 
 
+def clamp(col: str, missing: float, *, lo: float | None = None, hi: float | None = None) -> str:
+    """SQL that fills a missing value first and clips second.
+
+    DuckDB's LEAST and GREATEST skip NULLs, so clipping first turns a missing
+    reading into the clip limit: no snow report became 100 cm of snow.
+    """
+    x = f"COALESCE({col}, {float(missing)})"
+    if lo is not None:
+        x = f"GREATEST({x}, {float(lo)})"
+    return x if hi is None else f"LEAST({x}, {float(hi)})"
+
+
 def compute_rolling_congestion_table() -> pd.DataFrame:
     """Strictly causal rolling congestion [t-w..t-1], 1-hop graph mass, and lagged ST-GNN fusion."""
     print("2/6 Building strictly causal rolling congestion & 1-hop graph diffusion table...", flush=True)
@@ -263,20 +275,20 @@ def extract_split(con: duckdb.Connection, fw_glob: str, start_date: str, end_dat
                     COALESCE(f.dest_sched_arrivals_this_hour, 0)::FLOAT AS dest_sched_arrivals_this_hour,
                     COALESCE(f.origin_sched_departures_this_day, 0)::FLOAT AS origin_sched_departures_this_day,
                     CASE WHEN f.prior_leg_available THEN 1.0 ELSE 0.0 END::FLOAT AS prior_leg_available,
-                    COALESCE(LEAST(GREATEST(f.prior_leg_arr_delay_min, -40.0), 300.0), 0.0)::FLOAT AS prior_leg_arr_delay_min,
-                    COALESCE(LEAST(GREATEST(f.prior_leg_turnaround_min, 15.0), 480.0), 90.0)::FLOAT AS prior_leg_turnaround_min,
+                    {clamp("f.prior_leg_arr_delay_min", 0, lo=-40, hi=300)}::FLOAT AS prior_leg_arr_delay_min,
+                    {clamp("f.prior_leg_turnaround_min", 90, lo=15, hi=480)}::FLOAT AS prior_leg_turnaround_min,
                     COALESCE(f.wx_origin_temp_c, 15.0)::FLOAT AS wx_origin_temp_c,
                     COALESCE(f.wx_origin_dewpoint_c, 8.0)::FLOAT AS wx_origin_dewpoint_c,
                     COALESCE(f.wx_origin_relative_humidity_pct, 60.0)::FLOAT AS wx_origin_relative_humidity_pct,
                     COALESCE(f.wx_origin_wind_speed_ms, 3.0)::FLOAT AS wx_origin_wind_speed_ms,
                     COALESCE(f.wx_origin_wind_gust_ms, 0.0)::FLOAT AS wx_origin_wind_gust_ms,
                     f.wx_origin_wind_dir_deg::FLOAT AS wx_origin_wind_dir_deg,
-                    COALESCE(LEAST(f.wx_origin_visibility_m, 20000.0), 16000.0)::FLOAT AS wx_origin_visibility_m,
-                    COALESCE(LEAST(f.wx_origin_ceiling_m, 12000.0), 12000.0)::FLOAT AS wx_origin_ceiling_m,
+                    {clamp("f.wx_origin_visibility_m", 16000, hi=20000)}::FLOAT AS wx_origin_visibility_m,
+                    {clamp("f.wx_origin_ceiling_m", 12000, hi=12000)}::FLOAT AS wx_origin_ceiling_m,
                     CASE WHEN f.wx_origin_ceiling_unlimited THEN 1.0 ELSE 0.0 END::FLOAT AS wx_origin_ceiling_unlimited,
                     COALESCE(f.wx_origin_sea_level_pressure_hpa, 1013.25)::FLOAT AS wx_origin_sea_level_pressure_hpa,
-                    COALESCE(LEAST(f.wx_origin_precip_1h_mm, 80.0), 0.0)::FLOAT AS wx_origin_precip_1h_mm,
-                    COALESCE(LEAST(f.wx_origin_snow_depth_cm, 100.0), 0.0)::FLOAT AS wx_origin_snow_depth_cm,
+                    {clamp("f.wx_origin_precip_1h_mm", 0, hi=80)}::FLOAT AS wx_origin_precip_1h_mm,
+                    {clamp("f.wx_origin_snow_depth_cm", 0, hi=100)}::FLOAT AS wx_origin_snow_depth_cm,
                     COALESCE(f.wx_origin_sky_cover_oktas, 4.0)::FLOAT AS wx_origin_sky_cover_oktas,
                     CASE WHEN f.wx_origin_thunderstorm THEN 1.0 ELSE 0.0 END::FLOAT AS wx_origin_thunderstorm,
                     CASE WHEN f.wx_origin_snow THEN 1.0 ELSE 0.0 END::FLOAT AS wx_origin_snow,
@@ -289,18 +301,18 @@ def extract_split(con: duckdb.Connection, fw_glob: str, start_date: str, end_dat
                     COALESCE(f.wx_origin_m1_flight_category_ordinal, 0.0)::FLOAT AS wx_origin_m1_flight_category_ordinal,
                     COALESCE(f.wx_origin_m1_speci_count_1h, 0)::FLOAT AS wx_origin_m1_speci_count_1h,
                     COALESCE(f.wx_origin_m1_wind_speed_ms, 3.0)::FLOAT AS wx_origin_m1_wind_speed_ms,
-                    COALESCE(LEAST(f.wx_origin_m1_visibility_m, 20000.0), 16000.0)::FLOAT AS wx_origin_m1_visibility_m,
-                    COALESCE(LEAST(f.wx_origin_m1_precip_1h_mm, 80.0), 0.0)::FLOAT AS wx_origin_m1_precip_1h_mm,
+                    {clamp("f.wx_origin_m1_visibility_m", 16000, hi=20000)}::FLOAT AS wx_origin_m1_visibility_m,
+                    {clamp("f.wx_origin_m1_precip_1h_mm", 0, hi=80)}::FLOAT AS wx_origin_m1_precip_1h_mm,
                     COALESCE(f.wx_origin_m3_wind_speed_ms, 3.0)::FLOAT AS wx_origin_m3_wind_speed_ms,
-                    COALESCE(LEAST(f.wx_origin_m3_visibility_m, 20000.0), 16000.0)::FLOAT AS wx_origin_m3_visibility_m,
-                    COALESCE(LEAST(f.wx_origin_m3_precip_1h_mm, 80.0), 0.0)::FLOAT AS wx_origin_m3_precip_1h_mm,
+                    {clamp("f.wx_origin_m3_visibility_m", 16000, hi=20000)}::FLOAT AS wx_origin_m3_visibility_m,
+                    {clamp("f.wx_origin_m3_precip_1h_mm", 0, hi=80)}::FLOAT AS wx_origin_m3_precip_1h_mm,
                     COALESCE(f.wx_origin_m3_flight_category_ordinal, 0.0)::FLOAT AS wx_origin_m3_flight_category_ordinal,
                     CASE WHEN f.wx_origin_m3_thunderstorm THEN 1.0 ELSE 0.0 END::FLOAT AS wx_origin_m3_thunderstorm,
                     COALESCE(f.wx_origin_m3_speci_count_1h, 0)::FLOAT AS wx_origin_m3_speci_count_1h,
                     COALESCE(f.wx_origin_m6_flight_category_ordinal, 0.0)::FLOAT AS wx_origin_m6_flight_category_ordinal,
                     COALESCE(f.wx_origin_m6_wind_speed_ms, 3.0)::FLOAT AS wx_origin_m6_wind_speed_ms,
-                    COALESCE(LEAST(f.wx_origin_m6_visibility_m, 20000.0), 16000.0)::FLOAT AS wx_origin_m6_visibility_m,
-                    COALESCE(LEAST(f.wx_origin_m6_precip_1h_mm, 80.0), 0.0)::FLOAT AS wx_origin_m6_precip_1h_mm,
+                    {clamp("f.wx_origin_m6_visibility_m", 16000, hi=20000)}::FLOAT AS wx_origin_m6_visibility_m,
+                    {clamp("f.wx_origin_m6_precip_1h_mm", 0, hi=80)}::FLOAT AS wx_origin_m6_precip_1h_mm,
                     COALESCE(f.wx_origin_m6_speci_count_1h, 0)::FLOAT AS wx_origin_m6_speci_count_1h,
                     COALESCE(f.wx_dest_temp_c, 15.0)::FLOAT AS wx_dest_temp_c,
                     COALESCE(f.wx_dest_dewpoint_c, 8.0)::FLOAT AS wx_dest_dewpoint_c,
@@ -308,12 +320,12 @@ def extract_split(con: duckdb.Connection, fw_glob: str, start_date: str, end_dat
                     COALESCE(f.wx_dest_wind_speed_ms, 3.0)::FLOAT AS wx_dest_wind_speed_ms,
                     COALESCE(f.wx_dest_wind_gust_ms, 0.0)::FLOAT AS wx_dest_wind_gust_ms,
                     f.wx_dest_wind_dir_deg::FLOAT AS wx_dest_wind_dir_deg,
-                    COALESCE(LEAST(f.wx_dest_visibility_m, 20000.0), 16000.0)::FLOAT AS wx_dest_visibility_m,
-                    COALESCE(LEAST(f.wx_dest_ceiling_m, 12000.0), 12000.0)::FLOAT AS wx_dest_ceiling_m,
+                    {clamp("f.wx_dest_visibility_m", 16000, hi=20000)}::FLOAT AS wx_dest_visibility_m,
+                    {clamp("f.wx_dest_ceiling_m", 12000, hi=12000)}::FLOAT AS wx_dest_ceiling_m,
                     CASE WHEN f.wx_dest_ceiling_unlimited THEN 1.0 ELSE 0.0 END::FLOAT AS wx_dest_ceiling_unlimited,
                     COALESCE(f.wx_dest_sea_level_pressure_hpa, 1013.25)::FLOAT AS wx_dest_sea_level_pressure_hpa,
-                    COALESCE(LEAST(f.wx_dest_precip_1h_mm, 80.0), 0.0)::FLOAT AS wx_dest_precip_1h_mm,
-                    COALESCE(LEAST(f.wx_dest_snow_depth_cm, 100.0), 0.0)::FLOAT AS wx_dest_snow_depth_cm,
+                    {clamp("f.wx_dest_precip_1h_mm", 0, hi=80)}::FLOAT AS wx_dest_precip_1h_mm,
+                    {clamp("f.wx_dest_snow_depth_cm", 0, hi=100)}::FLOAT AS wx_dest_snow_depth_cm,
                     COALESCE(f.wx_dest_sky_cover_oktas, 4.0)::FLOAT AS wx_dest_sky_cover_oktas,
                     CASE WHEN f.wx_dest_thunderstorm THEN 1.0 ELSE 0.0 END::FLOAT AS wx_dest_thunderstorm,
                     CASE WHEN f.wx_dest_snow THEN 1.0 ELSE 0.0 END::FLOAT AS wx_dest_snow,
@@ -325,7 +337,7 @@ def extract_split(con: duckdb.Connection, fw_glob: str, start_date: str, end_dat
                     CASE WHEN f.wx_dest_obs_missing THEN 1.0 ELSE 0.0 END::FLOAT AS wx_dest_obs_missing,
                     COALESCE(f.wx_dest_m3_flight_category_ordinal, 0.0)::FLOAT AS wx_dest_m3_flight_category_ordinal,
                     COALESCE(f.wx_dest_m3_wind_speed_ms, 3.0)::FLOAT AS wx_dest_m3_wind_speed_ms,
-                    COALESCE(LEAST(f.wx_dest_m3_visibility_m, 20000.0), 16000.0)::FLOAT AS wx_dest_m3_visibility_m,
+                    {clamp("f.wx_dest_m3_visibility_m", 16000, hi=20000)}::FLOAT AS wx_dest_m3_visibility_m,
                     CASE WHEN f.arr_del15 THEN 1 ELSE 0 END::TINYINT AS y_del15,
                     CASE WHEN f.arr_delay_min >= 60 THEN 1 ELSE 0 END::TINYINT AS y_del60,
                     LEAST(GREATEST(f.arr_delay_min, -60.0), 360.0)::FLOAT AS y_arr_delay_min,

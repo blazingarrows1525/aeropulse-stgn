@@ -11,7 +11,7 @@ from pydantic import BaseModel, Field
 
 from src.config import ARTIFACTS_DIR
 from src.inference import ENGINE, fetch_live_metars, fetch_live_opensky
-from src.ops_agent import run_dispatch_agent
+from src.ops_agent import ripple, run_dispatch_agent
 
 app = FastAPI(
     title="AeroPulse ST-GNN Aviation Delay Intelligence API",
@@ -40,12 +40,9 @@ class PredictRequest(BaseModel):
     origin: str = Field("ATL", max_length=4)
     dest: str = Field("ORD", max_length=4)
     departure_iso: Optional[str] = None
+    inbound_landed: bool = Field(True, description="False when the inbound aircraft has not arrived yet")
     prior_leg_delay_min: float = Field(0.0, ge=-40, le=300)
     turnaround_min: float = Field(65.0, ge=15, le=480)
-    distance_miles: Optional[float] = Field(None, ge=30, le=6000)
-    crs_elapsed_min: Optional[float] = Field(None, ge=20, le=750)
-    origin_recent_del15_pct: Optional[float] = Field(None, ge=0, le=100)
-    dest_recent_del15_pct: Optional[float] = Field(None, ge=0, le=100)
     use_live_weather: bool = True
     origin_storm_override: bool = False
     dest_storm_override: bool = False
@@ -62,6 +59,11 @@ class ShockwaveRequest(BaseModel):
 @app.get("/api/health")
 def health():
     return {"status": "ok", "models_loaded": ENGINE.loaded, "num_airports": len(ENGINE.airports)}
+
+
+@app.get("/api/scores")
+def scores():
+    return _read_json("fullscale_metrics.json")
 
 
 @app.get("/api/overview")
@@ -108,17 +110,16 @@ def predict(req: PredictRequest):
         return ENGINE.predict(req.model_dump())
     except RuntimeError as e:
         raise HTTPException(status_code=503, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
 
 
 @app.post("/api/shockwave")
 def shockwave(req: ShockwaveRequest):
-    sw = _read_json("stgnn_shockwave_matrix.json")
-    sev = str(min([30, 60, 120], key=lambda s: abs(s - req.severity_min)))
-    hub = req.hub.upper()
-    if hub not in sw["shockwaves"][sev]:
-        raise HTTPException(status_code=404, detail=f"Hub {hub} not in top-25 shockwave tensor")
-    hz = req.horizon if req.horizon in sw["horizons"] else "h+3h"
-    return {"hub": hub, "severity_min": int(sev), "horizon": hz, "impacts": sw["shockwaves"][sev][hub][hz]}
+    out = ripple(req.hub.upper(), req.severity_min, req.horizon)
+    if out is None:
+        raise HTTPException(status_code=404, detail=f"No ripple study for {req.hub.upper()}; it covers the 25 busiest hubs")
+    return out
 
 
 @app.get("/api/live/metar")

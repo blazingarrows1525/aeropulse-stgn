@@ -9,24 +9,23 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@deck.gl/core": "^9.1.14",
-    "@deck.gl/layers": "^9.1.14",
-    "@deck.gl/react": "^9.1.14",
-    "@deck.gl/widgets": "^9.1.14",
+    "@fontsource/b612": "^6.0.0",
+    "@fontsource/b612-mono": "^6.0.0",
+    "@fontsource/overpass": "^6.0.2",
     "@react-three/drei": "^10.0.0",
     "@react-three/fiber": "^9.1.0",
-    "lucide-react": "^0.511.0",
-    "maplibre-gl": "^5.1.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "recharts": "^2.15.1",
-    "three": "^0.175.0"
+    "three": "^0.175.0",
+    "topojson-client": "^3.1.0",
+    "us-atlas": "^3.0.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.1.4",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
     "@types/three": "^0.175.0",
+    "@types/topojson-client": "^3.1.5",
     "@vitejs/plugin-react": "^4.3.4",
     "tailwindcss": "^4.1.4",
     "typescript": "^5.8.2",

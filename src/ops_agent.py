@@ -1,22 +1,16 @@
-"""AeroPulse LangGraph + LangChain Multi-Agent Aviation Dispatch Copilot.
+"""Dispatch agent: a LangGraph StateGraph over the project's own tools.
 
-Implements a real stateful `langgraph.graph.StateGraph` orchestrating 6 specialized nodes:
-1. router          -> classifies operator query & routes to the right specialist nodes
-2. weather_agent   -> pulls live NOAA AviationWeather.gov METARs (zero API key)
-3. forecast_agent  -> invokes live AeroPulseEngine (GBDT consensus + CQR + TreeSHAP)
-4. shockwave_agent -> queries trained Graph WaveNet counterfactual cascade tensor
-5. audit_agent     -> fetches verified legacy audit & 2025 leaderboard stats
-6. policy_agent    -> computes asymmetric-cost decision rule & synthesizes brief
-
-Works 100% deterministically with real trained models/artifacts out of the box
-(zero hallucinated numbers, zero required API keys!).
+The router reads the question, then conditional edges visit only the specialists it
+calls for. No language model writes the answer, so every figure in the brief is the
+output of a model, a METAR or a saved evaluation file.
 """
 from __future__ import annotations
 
 import json
+import operator
 import re
-from pathlib import Path
-from typing import Any, TypedDict
+from functools import lru_cache
+from typing import Annotated, Any, TypedDict
 
 from langchain_core.messages import AIMessage, HumanMessage
 from langgraph.graph import END, START, StateGraph
@@ -24,215 +18,194 @@ from langgraph.graph import END, START, StateGraph
 from src.config import ARTIFACTS_DIR
 from src.inference import ENGINE, fetch_live_metars
 
-AIRPORTS_PATH = ARTIFACTS_DIR / "airports_top100.json"
-SHOCK_PATH = ARTIFACTS_DIR / "stgnn_shockwave_matrix.json"
-BENCH_PATH = ARTIFACTS_DIR / "full_benchmark.json"
-AUDIT_PATH = ARTIFACTS_DIR / "legacy_audit.json"
+SEVERITIES = (30, 60, 120)
+CARRIERS = {
+    "delta": "DL", "american": "AA", "united": "UA", "southwest": "WN", "alaska": "AS", "jetblue": "B6",
+    "spirit": "NK", "frontier": "F9", "skywest": "OO", "hawaiian": "HA", "envoy": "MQ", "republic": "YX",
+}
+FEATURE_TEXT = {
+    "prior_leg_slack_ratio": "ground time against inbound delay", "prior_leg_available": "whether the inbound aircraft has landed",
+    "prior_leg_arr_delay_min": "inbound delay", "prior_leg_turnaround_min": "ground time", "prior_leg_is_late15": "inbound over 15 min late",
+    "origin_iata": "departure airport", "dest_iata": "arrival airport", "operating_carrier": "airline",
+}
 
 
 class DispatchState(TypedDict, total=False):
     query: str
+    carrier: str
     origin: str
     dest: str
-    carrier: str
     prior_delay_min: float
     turnaround_min: float
+    inbound_landed: bool
     severity_min: int
+    storm_at: str | None
     intents: list[str]
-    trace: list[dict[str, Any]]
     weather: dict[str, Any]
     forecast: dict[str, Any]
     shockwave: dict[str, Any]
     audit_info: dict[str, Any]
-    final_brief: str
-    messages: list[Any]
+    lines: Annotated[list[str], operator.add]
+    trace: Annotated[list[dict[str, Any]], operator.add]
+    messages: Annotated[list[Any], operator.add]
 
 
-def _load_json(p: Path) -> Any:
+def _plain(feature: str) -> str:
+    if m := re.match(r"wx_(origin|dest)_(.+?)(?:_(?:c|ms|m|pct|hpa|oktas|ordinal))?$", feature):
+        return f"{m.group(2).replace('_', ' ')} at the {'departure' if m.group(1) == 'origin' else 'arrival'} airport"
+    if feature.startswith(("dep_hour", "arr_hour", "is_morning", "is_evening", "is_redeye", "te_carrier_hour")):
+        return "time of day"
+    return FEATURE_TEXT.get(feature, {"te": "past performance on this route", "do": "time of year", "sc": "slack in the schedule"}.get(feature[:2], feature.replace("_", " ")))
+
+
+@lru_cache(maxsize=None)
+def _artifact(name: str) -> Any:
+    p = ARTIFACTS_DIR / name
     return json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
 
 
-def _extract_codes(text: str, default_o: str, default_d: str) -> tuple[str, str, int]:
-    known = {a["iata"] for a in _load_json(AIRPORTS_PATH)} if AIRPORTS_PATH.exists() else set()
-    found = list(dict.fromkeys(tok for tok in re.findall(r"\b[A-Z]{3}\b", text.upper()) if tok in known))
-    o = found[0] if len(found) >= 1 else default_o
-    d = found[1] if len(found) >= 2 else default_d
-    m = re.search(r"(\d{2,3})\s*(?:m|min|minute)", text.lower())
-    sev = int(m.group(1)) if m else 60
-    sev = min([30, 60, 120], key=lambda s: abs(s - sev))
-    return o, d, sev
+def ripple(hub: str, minutes: float, horizon: str = "h+3h") -> dict | None:
+    """Graph WaveNet cascade for a hub delay, interpolated between the severities it was run at."""
+    waves = _artifact("stgnn_shockwave_matrix.json").get("shockwaves", {})
+    if hub not in waves.get(str(SEVERITIES[0]), {}):
+        return None
+    m = min(SEVERITIES[-1], max(SEVERITIES[0], float(minutes)))
+    lo = max(s for s in SEVERITIES if s <= m)
+    hi = min(s for s in SEVERITIES if s >= m)
+    t = 0.0 if hi == lo else (m - lo) / (hi - lo)
+    hz = horizon if horizon in waves[str(lo)][hub] else "h+3h"
+    a, b = ({x["iata"]: x for x in waves[str(s)][hub][hz]} for s in (lo, hi))
+    keys = ("delta_del15_pct", "delta_delay_min")
+    rows = [{"iata": k, **{f: round(a.get(k, b.get(k))[f] * (1 - t) + b.get(k, a.get(k))[f] * t, 2) for f in keys}} for k in {**a, **b}]
+    rows.sort(key=lambda r: -r["delta_delay_min"])
+    return {"hub": hub, "severity_min": round(m), "horizon": hz, "impacts": rows}
 
 
-def router_node(state: DispatchState) -> DispatchState:
-    q = state.get("query", "")
-    ql = q.lower()
-    o, d, sev = _extract_codes(q, state.get("origin", "ATL"), state.get("dest", "ORD"))
-    intents = []
-    if any(k in ql for k in ("weather", "metar", "storm", "wind", "ifr", "lifr", "rain", "snow")):
-        intents.append("weather")
-    if any(k in ql for k in ("predict", "delay", "flight", "risk", "probability", "hold", "rebook", "should", "gate")):
+def parse(query: str, base: dict[str, Any]) -> dict[str, Any]:
+    known = {a["iata"] for a in _artifact("airports_top100.json")}
+    # Airport codes must be typed in capitals; "den" or "las" in a sentence is not an airport.
+    codes = list(dict.fromkeys(t for t in re.findall(r"\b[A-Z]{3}\b", query) if t in known))
+    q = query.lower()
+    out = dict(base)
+    if codes:
+        out["origin"] = codes[0]
+        out["dest"] = codes[1] if len(codes) > 1 else (out["dest"] if out["dest"] != codes[0] else "ATL")
+    code = re.search(r"\b(DL|AA|UA|WN|AS|B6|NK|F9|OO|HA|MQ|YX)\b", query)
+    out["carrier"] = code.group(1) if code else next((c for n, c in CARRIERS.items() if n in q), out["carrier"])
+    mins = r"(\d{1,3})\s*-?\s*(?:minutes?|mins?|m)\b"
+    if m := re.search(mins + r"\s*(?:prior|inbound|late inbound)|(?:prior|inbound)[^.\d]{0,24}" + mins, q):
+        out["prior_delay_min"] = float(m.group(1) or m.group(2))
+        q = q.replace(m.group(0), " ")
+    if m := re.search(mins + r"\s*(?:turn|ground|on the ground)|(?:turnaround|ground time)[^.\d]{0,12}" + mins, q):
+        out["turnaround_min"] = float(m.group(1) or m.group(2))
+        q = q.replace(m.group(0), " ")
+    out["inbound_landed"] = not re.search(r"(inbound|aircraft|plane)[^.]{0,30}(not (?:yet )?(?:landed|arrived|here)|hasn.t (?:landed|arrived))", q)
+    out["severity_min"] = int(m.group(1)) if (m := re.search(mins, q)) else 60
+    storm = re.search(r"(?:storm|thunderstorm)s?\s+(?:at|over|in)\s+([a-z]{3})\b", q)
+    out["storm_at"] = storm.group(1).upper() if storm and storm.group(1).upper() in known else None
+    return out
+
+
+def router(s: DispatchState) -> DispatchState:
+    q = s["query"].lower()
+    f = parse(s["query"], {k: s[k] for k in ("origin", "dest", "carrier", "prior_delay_min", "turnaround_min")})
+    has = lambda *w: any(x in q for x in w)
+    intents = [n for n, hit in (
+        ("weather", has("weather", "metar", "storm", "wind", "rain", "snow", "fog", "visib")),
+        ("forecast", has("predict", "forecast", "late", "delay", "risk", "chance", "hold", "rebook", "gate")),
+        ("ripple", has("ripple", "shock", "cascade", "spread", "network", "downstream", "disrupt", "storm")),
+        ("evidence", has("audit", "leak", "benchmark", "auc", "accura", "trust", "baseline", "compare", "how good")),
+    ) if hit] or ["weather", "forecast", "ripple"]
+    route = len({t for t in re.findall(r"\b[A-Z]{3}\b", s["query"]) if t in {f["origin"], f["dest"]}}) == 2
+    if route and "forecast" not in intents:  # naming a flight always asks for its forecast
         intents.append("forecast")
-    if any(k in ql for k in ("shock", "cascade", "ripple", "propagate", "storm at", "disrupt", "network", "downstream")):
-        intents.append("shockwave")
-    if any(k in ql for k in ("audit", "leak", "benchmark", "auc", "model", "leaderboard", "accuracy", "baseline", "compare")):
-        intents.append("audit")
-    if not intents:
-        intents = ["weather", "forecast", "shockwave"]
-    trace = list(state.get("trace") or [])
-    trace.append({"node": "router", "status": "ok", "detail": f"hubs={o}->{d} sev=+{sev}m intents={intents}"})
-    return {"origin": o, "dest": d, "severity_min": sev, "intents": intents, "trace": trace,
-            "messages": [HumanMessage(content=q)]}
+    elif not route and "forecast" in intents and ("evidence" in intents or has("ripple", "spread")):
+        intents.remove("forecast")
+    d = f"{f['carrier']} {f['origin']} to {f['dest']}, inbound {f['prior_delay_min']:.0f} min late" + (f", storm at {f['storm_at']}" if f["storm_at"] else "")
+    return {**f, "intents": intents, "trace": [{"node": "router", "status": "ok", "detail": d}], "messages": [HumanMessage(content=s["query"])]}
 
 
-def weather_node(state: DispatchState) -> DispatchState:
-    trace = list(state.get("trace") or [])
-    if "weather" not in (state.get("intents") or []):
-        return {"trace": trace}
-    aps = {a["iata"]: a for a in _load_json(AIRPORTS_PATH)}
-    icaos = [aps.get(state["origin"], {}).get("icao", f"K{state['origin']}"),
-             aps.get(state["dest"], {}).get("icao", f"K{state['dest']}")]
-    metars = fetch_live_metars(icaos)
-    summary = {ic: {"cat": m.get("flight_category"), "wind_ms": m.get("wind_speed_ms"),
-                    "vis_m": m.get("visibility_m"), "ts": m.get("thunderstorm"),
-                    "raw": m.get("raw_metar", "")[:90]} for ic, m in metars.items()}
-    trace.append({"node": "weather_agent", "status": "ok", "detail": f"fetched {len(summary)} live NOAA METARs ({', '.join(summary.keys()) or 'offline'})"})
-    return {"weather": summary, "trace": trace}
+def weather(s: DispatchState) -> DispatchState:
+    icao = {a["iata"]: a["icao"] for a in _artifact("airports_top100.json")}
+    codes = [s["origin"], s["dest"]]
+    live = fetch_live_metars([icao[c] for c in codes])
+    got = {c: live[icao[c]] for c in codes if icao[c] in live}
+    if not got:
+        return {"weather": {}, "lines": ["No current METAR could be fetched, so the forecast assumes calm weather."], "trace": [{"node": "weather", "status": "unavailable", "detail": "aviationweather.gov did not answer"}]}
+    text = [f"{c} is {m['flight_category']}, wind {m['wind_speed_ms'] * 1.944:.0f} kt, visibility {min(10, m['visibility_m'] / 1609):.0f} mi" for c, m in got.items()]
+    return {"weather": {c: {k: m[k] for k in ("flight_category", "wind_speed_ms", "visibility_m", "thunderstorm", "raw_metar", "obs_time")} for c, m in got.items()},
+            "lines": ["Now: " + "; ".join(text) + "."], "trace": [{"node": "weather", "status": "ok", "detail": f"read {len(got)} METARs"}]}
 
 
-def forecast_node(state: DispatchState) -> DispatchState:
-    trace = list(state.get("trace") or [])
-    if "forecast" not in (state.get("intents") or []):
-        return {"trace": trace}
+def forecast(s: DispatchState) -> DispatchState:
     try:
-        res = ENGINE.predict({
-            "carrier": state.get("carrier", "DL"),
-            "origin": state["origin"],
-            "dest": state["dest"],
-            "prior_leg_delay_min": state.get("prior_delay_min", 25.0),
-            "turnaround_min": state.get("turnaround_min", 45.0),
-            "use_live_weather": True,
+        r = ENGINE.predict({
+            "carrier": s["carrier"], "origin": s["origin"], "dest": s["dest"], "inbound_landed": s["inbound_landed"],
+            "prior_leg_delay_min": s["prior_delay_min"], "turnaround_min": s["turnaround_min"],
+            "origin_storm_override": s.get("storm_at") == s["origin"], "dest_storm_override": s.get("storm_at") == s["dest"],
         })
-        trace.append({"node": "forecast_agent", "status": "ok",
-                      "detail": f"P(del15)={res['prob_delay_15']:.3f} ({res['risk_tier']}) CQR80={res['cqr_80_interval']}"})
-        return {"forecast": res, "trace": trace}
-    except Exception as e:
-        trace.append({"node": "forecast_agent", "status": "fallback", "detail": str(e)[:120]})
-        return {"forecast": {}, "trace": trace}
+    except (RuntimeError, ValueError) as e:
+        return {"forecast": {}, "lines": [str(e)], "trace": [{"node": "forecast", "status": "unavailable", "detail": str(e)}]}
+    act = {"PROACTIVE_REBOOK_OR_HOLD": "Plan for a late arrival: protect connections now.", "MONITOR_GATE_BUFFER": "Watch it: keep the gate buffer and recheck closer to departure.", "PROCEED_NOMINAL": "No action needed."}
+    lo, hi = r["cqr_80_interval"]
+    why = " and ".join(dict.fromkeys(_plain(x["feature"]) for x in r["shap_top10"][:3]))
+    return {"forecast": r, "lines": [
+        f"{s['carrier']} {s['origin']} to {s['dest']}: {r['prob_delay_15']:.0%} chance of arriving 15 or more minutes late.",
+        f"Typical arrival is {r['expected_delay_min']:+.0f} min, and 8 in 10 land between {lo:+.0f} and {hi:+.0f} min. Biggest factors: {why}.",
+        act[r["decision"]["action"]],
+    ], "trace": [{"node": "forecast", "status": "ok", "detail": f"{r['prob_delay_15']:.1%} late" + (", simulated storm" if s.get("storm_at") else "")}]}
 
 
-def shockwave_node(state: DispatchState) -> DispatchState:
-    trace = list(state.get("trace") or [])
-    if "shockwave" not in (state.get("intents") or []):
-        return {"trace": trace}
-    sw = _load_json(SHOCK_PATH)
-    sev = str(state.get("severity_min", 60))
-    hub = state["origin"]
-    if hub not in sw.get("shockwaves", {}).get(sev, {}):
-        hub = "ATL"
-    impacts = sw.get("shockwaves", {}).get(sev, {}).get(hub, {}).get("h+3h", [])
-    top5 = [x for x in impacts if x["iata"] != hub][:5]
-    trace.append({"node": "shockwave_agent", "status": "ok",
-                  "detail": f"{hub} +{sev}m -> top ripples: " + ", ".join(f"{x['iata']}(+{x['delta_delay_min']:.1f}m)" for x in top5[:3])})
-    return {"shockwave": {"hub": hub, "severity_min": int(sev), "horizon": "h+3h", "top5": top5}, "trace": trace}
+def ripple_node(s: DispatchState) -> DispatchState:
+    hub = s.get("storm_at") or s["origin"]
+    r = ripple(hub, s["severity_min"])
+    if not r:
+        return {"shockwave": {}, "lines": [f"No ripple study covers {hub}; it was run for the 25 busiest hubs."], "trace": [{"node": "ripple", "status": "unavailable", "detail": f"{hub} not covered"}]}
+    top = [x for x in r["impacts"] if x["iata"] != hub][:5]
+    return {"shockwave": {**r, "impacts": top}, "lines": [f"A {r['severity_min']} min delay at {hub} adds, three hours later: " + ", ".join(f"{x['iata']} {x['delta_delay_min']:.1f} min" for x in top) + "."],
+            "trace": [{"node": "ripple", "status": "ok", "detail": f"{hub} +{r['severity_min']} min, three hours out"}]}
 
 
-def audit_node(state: DispatchState) -> DispatchState:
-    trace = list(state.get("trace") or [])
-    if "audit" not in (state.get("intents") or []):
-        return {"trace": trace}
-    bm = _load_json(BENCH_PATH)
-    au = _load_json(AUDIT_PATH)
-    info = {
-        "best_model": bm.get("best_model"),
-        "best_roc_auc": bm.get("best_roc_auc"),
-        "stgnn_lift_auc": bm.get("stgnn_lift_auc"),
-        "legacy_leaked_auc": au.get("reproduced_benchmarks", {}).get("legacy_leaked_logreg", {}).get("roc_auc"),
-        "honest_2015_auc": au.get("reproduced_benchmarks", {}).get("honest_leakfree_logreg_2015", {}).get("roc_auc"),
-        "findings_count": len(au.get("findings", [])),
-    }
-    trace.append({"node": "audit_agent", "status": "ok",
-                  "detail": f"honest_2015={info['honest_2015_auc']} vs ensemble={info['best_roc_auc']} ({info['findings_count']} findings)"})
-    return {"audit_info": info, "trace": trace}
+def evidence(s: DispatchState) -> DispatchState:
+    m, old = _artifact("fullscale_metrics.json"), _artifact("legacy_audit.json").get("reproduced_benchmarks", {})
+    if not m.get("stack_full"):
+        return {"lines": ["Evaluation file is missing on this server."], "trace": [{"node": "evidence", "status": "unavailable", "detail": "fullscale_metrics.json"}]}
+    a, live = m["stack_full"], m["serve"]
+    return {"audit_info": {"stack": a, "live": live}, "lines": [
+        f"On {m['data']['test_rows']:,} flights from 2025 that training never saw, the full stack scores {a['roc_auc']:.3f} ROC-AUC, or {a['roc_auc_inbound_landed']:.3f} once the inbound aircraft has landed.",
+        f"This live forecast uses fewer inputs and scores {live['roc_auc']:.3f} ({live['roc_auc_inbound_landed']:.3f}).",
+        f"The original 2015 notebook reported {old['legacy_leaked_logreg']['roc_auc']:.3f} by using information from after departure; without it, {old['honest_leakfree_logreg_2015']['roc_auc']:.3f}.",
+    ], "trace": [{"node": "evidence", "status": "ok", "detail": "read saved 2025 evaluation"}]}
 
 
-def policy_node(state: DispatchState) -> DispatchState:
-    parts = [f"DISPATCH BRIEF — {state.get('carrier','DL')} {state['origin']}→{state['dest']}"]
-    if state.get("weather"):
-        wtxt = " | ".join(f"{ic}: {v['cat']} wind={v['wind_ms']}m/s TS={int(v['ts'] or 0)}" for ic, v in state["weather"].items())
-        parts.append(f"LIVE NOAA METAR: {wtxt}")
-    if state.get("forecast"):
-        fc = state["forecast"]
-        parts.append(
-            f"PREDICTION: P(delay≥15m)={fc['prob_delay_15']*100:.1f}% [{fc['risk_tier']}] · "
-            f"Expected {fc['expected_delay_min']}m · 80% CQR {fc['cqr_80_interval']}m · "
-            f"Action: {fc['decision']['action']} (t*={fc['decision']['optimal_threshold']})"
-        )
-        top_shap = ", ".join(f"{s['feature']} ({s['shap_logit']:+.2f})" for s in fc.get("shap_top10", [])[:3])
-        if top_shap:
-            parts.append(f"TOP SHAP DRIVERS: {top_shap}")
-    if state.get("shockwave"):
-        sw = state["shockwave"]
-        rtxt = ", ".join(f"{x['iata']} +{x['delta_delay_min']:.1f}m" for x in sw["top5"])
-        parts.append(f"ST-GNN CASCADE ({sw['hub']} +{sw['severity_min']}m → {sw['horizon']}): {rtxt}")
-    if state.get("audit_info"):
-        ai = state["audit_info"]
-        parts.append(
-            f"AUDIT CHECK: Legacy leaked={ai['legacy_leaked_auc']} (INVALID) → Honest 2015={ai['honest_2015_auc']} → "
-            f"AeroPulse={ai['best_roc_auc']} (ST-GNN lift +{ai['stgnn_lift_auc']})"
-        )
-    brief = "\n".join(parts)
-    trace = list(state.get("trace") or [])
-    trace.append({"node": "policy_agent", "status": "ok", "detail": "synthesized deterministic ops recommendation"})
-    msgs = list(state.get("messages") or []) + [AIMessage(content=brief)]
-    return {"final_brief": brief, "trace": trace, "messages": msgs}
+def brief(s: DispatchState) -> DispatchState:
+    return {"messages": [AIMessage(content="\n".join(s["lines"]))], "trace": [{"node": "brief", "status": "ok", "detail": f"{len(s['lines'])} findings"}]}
+
+
+ORDER = ["weather", "forecast", "ripple", "evidence"]
 
 
 def build_dispatch_graph():
     g = StateGraph(DispatchState)
-    g.add_node("router", router_node)
-    g.add_node("weather_agent", weather_node)
-    g.add_node("forecast_agent", forecast_node)
-    g.add_node("shockwave_agent", shockwave_node)
-    g.add_node("audit_agent", audit_node)
-    g.add_node("policy_agent", policy_node)
+    for name, fn in (("router", router), ("weather", weather), ("forecast", forecast), ("ripple", ripple_node), ("evidence", evidence), ("brief", brief)):
+        g.add_node(name if name not in DispatchState.__annotations__ else f"{name}_step", fn)
+    step = lambda n: f"{n}_step" if n in DispatchState.__annotations__ else n
+
+    def after(i: int):
+        return lambda s: next((step(n) for n in ORDER[i:] if n in s["intents"]), "brief")
+
     g.add_edge(START, "router")
-    g.add_edge("router", "weather_agent")
-    g.add_edge("weather_agent", "forecast_agent")
-    g.add_edge("forecast_agent", "shockwave_agent")
-    g.add_edge("shockwave_agent", "audit_agent")
-    g.add_edge("audit_agent", "policy_agent")
-    g.add_edge("policy_agent", END)
+    g.add_conditional_edges("router", after(0), [*map(step, ORDER), "brief"])
+    for i, n in enumerate(ORDER):
+        g.add_conditional_edges(step(n), after(i + 1), [*map(step, ORDER[i + 1:]), "brief"])
+    g.add_edge("brief", END)
     return g.compile()
 
 
-DISPATCH_GRAPH = build_dispatch_graph()
+GRAPH = build_dispatch_graph()
 
 
-def run_dispatch_agent(query: str, origin: str = "ATL", dest: str = "ORD", carrier: str = "DL",
-                       prior_delay_min: float = 25.0, turnaround_min: float = 45.0) -> dict[str, Any]:
-    out = DISPATCH_GRAPH.invoke({
-        "query": query,
-        "origin": origin.upper(),
-        "dest": dest.upper(),
-        "carrier": carrier.upper(),
-        "prior_delay_min": prior_delay_min,
-        "turnaround_min": turnaround_min,
-        "trace": [],
-    })
-    return {
-        "brief": out.get("final_brief", ""),
-        "origin": out.get("origin"),
-        "dest": out.get("dest"),
-        "intents": out.get("intents", []),
-        "trace": out.get("trace", []),
-        "weather": out.get("weather", {}),
-        "forecast": out.get("forecast", {}),
-        "shockwave": out.get("shockwave", {}),
-        "audit": out.get("audit_info", {}),
-    }
-
-
-if __name__ == "__main__":
-    res = run_dispatch_agent("Storm at ATL 90 min — predict DL ATL to ORD delay, check weather, shockwave ripple and audit benchmark")
-    print(res["brief"])
-    print("\nTRACE:", json.dumps(res["trace"], indent=2))
+def run_dispatch_agent(query: str, origin: str = "ATL", dest: str = "ORD", carrier: str = "DL", prior_delay_min: float = 25.0, turnaround_min: float = 45.0) -> dict[str, Any]:
+    out = GRAPH.invoke({"query": query, "origin": origin.upper(), "dest": dest.upper(), "carrier": carrier.upper(), "prior_delay_min": prior_delay_min, "turnaround_min": turnaround_min, "lines": [], "trace": [], "messages": []})
+    return {"brief": "\n".join(out["lines"]), "lines": out["lines"], "route": {k: out[k] for k in ("carrier", "origin", "dest")}, "intents": out["intents"], "trace": out["trace"],
+            "weather": out.get("weather", {}), "forecast": out.get("forecast", {}), "shockwave": out.get("shockwave", {}), "evidence": out.get("audit_info", {})}

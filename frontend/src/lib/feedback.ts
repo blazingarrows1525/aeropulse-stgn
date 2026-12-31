@@ -1,43 +1,18 @@
-let audioCtx: AudioContext | null = null
-let soundEnabled = false
+// Physical response for controls: a short vibration where the device has one, and a
+// synthesised switch click when sound is turned on. Sound is off until asked for.
+let ctx: AudioContext | null = null
+let on = false
+export const soundOn = () => on
+export function setSound(v: boolean) { on = v; if (v) { ctx ??= new AudioContext(); void ctx.resume() } }
 
-export function setSoundEnabled(on: boolean) {
-  soundEnabled = on
-  if (on && typeof window !== 'undefined' && !audioCtx) {
-    const Ctx = (window as any).AudioContext || (window as any).webkitAudioContext
-    if (Ctx) audioCtx = new Ctx()
-  }
-}
-
-export function isSoundEnabled() {
-  return soundEnabled
-}
-
-export function triggerTactile(kind: 'tap' | 'switch' | 'shock' | 'confirm' = 'tap') {
-  if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-    try {
-      navigator.vibrate(kind === 'shock' ? [12, 24, 10] : kind === 'confirm' ? 14 : 6)
-    } catch {}
-  }
-  if (!soundEnabled) return
-  try {
-    const Ctx = (window as any).AudioContext || (window as any).webkitAudioContext
-    if (!Ctx) return
-    if (!audioCtx) audioCtx = new Ctx()
-    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {})
-    const now = audioCtx.currentTime
-    const osc = audioCtx.createOscillator()
-    const gain = audioCtx.createGain()
-    osc.type = kind === 'shock' ? 'triangle' : 'sine'
-    const baseFreq = kind === 'shock' ? 150 : kind === 'confirm' ? 620 : kind === 'switch' ? 420 : 520
-    osc.frequency.setValueAtTime(baseFreq, now)
-    osc.frequency.exponentialRampToValueAtTime(kind === 'shock' ? 62 : baseFreq * 0.55, now + (kind === 'shock' ? 0.18 : 0.055))
-    gain.gain.setValueAtTime(0.0001, now)
-    gain.gain.linearRampToValueAtTime(kind === 'shock' ? 0.08 : 0.04, now + 0.006)
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + (kind === 'shock' ? 0.2 : 0.065))
-    osc.connect(gain)
-    gain.connect(audioCtx.destination)
-    osc.start(now)
-    osc.stop(now + 0.22)
-  } catch {}
+export function press(kind: 'key' | 'detent' | 'land' = 'key') {
+  if (kind !== 'detent' && navigator.userActivation?.hasBeenActive) navigator.vibrate?.(kind === 'land' ? [8, 40, 14] : 9)
+  if (!on || !ctx) return
+  const t = ctx.currentTime, len = kind === 'detent' ? 0.018 : 0.05
+  const buf = ctx.createBuffer(1, ctx.sampleRate * len, ctx.sampleRate), d = buf.getChannelData(0)
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp((-i / d.length) * 9)
+  const src = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain()
+  src.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = kind === 'land' ? 900 : kind === 'detent' ? 3400 : 1900; bp.Q.value = 1.2
+  g.gain.value = kind === 'detent' ? 0.1 : 0.34
+  src.connect(bp).connect(g).connect(ctx.destination); src.start(t)
 }
