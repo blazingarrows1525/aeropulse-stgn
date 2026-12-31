@@ -4,6 +4,7 @@
 
 <p align="center">
   <a href="https://aeropulse-stgnn.vercel.app"><strong>Launch Live 3D Operations Studio</strong></a> &nbsp;|&nbsp;
+  <a href="https://aeropulse-api-two.vercel.app/docs"><strong>Live FastAPI Docs</strong></a> &nbsp;|&nbsp;
   <a href="#3d-operations-suite-real-webgl-captures">3D Views</a> &nbsp;|&nbsp;
   <a href="#8-model-ensemble--sota-dl-benchmarks">0.8639 Leaderboard</a> &nbsp;|&nbsp;
   <a href="#graphify-codebase--dependency-network">Graphify Network</a> &nbsp;|&nbsp;
@@ -23,7 +24,9 @@
 
 **AeroPulse** is a zero-leakage spatio-temporal aviation delay intelligence platform rebuilt from a leaked 2015 `LogisticRegression` baseline (`flights.csv`). Powered by **NASA Blue Marble + Night City Lights GLSL shaders**, **custom GLSL wave-contour fields**, **Graph WaveNet + ST-GATv2**, **TabM (ICLR 2025)**, **DCNv2**, **FT-Transformer**, **ResNet-PLR Multi-Task**, **BiGRU-Attention**, **GPU GBDTs**, **Conformalized Quantile Regression (CQR)**, **TreeSHAP**, and a **6-node LangGraph + LangChain Dispatch Copilot**.
 
-> **Live Production:** **https://aeropulse-stgnn.vercel.app** &nbsp;·&nbsp; Deep links: `?tab=airspace` · `?tab=shockwave` · `?tab=predict` · `?tab=arena` · `?tab=agent`
+> **Live Frontend:** **https://aeropulse-stgnn.vercel.app** &nbsp;·&nbsp; **Live Backend API (Vercel OCI Container):** **https://aeropulse-api-two.vercel.app** (`/api/health` · `/api/predict` · `/api/agent/dispatch` · `/docs`)
+>
+> Deep links: `?tab=airspace` · `?tab=shockwave` · `?tab=predict` · `?tab=arena` · `?tab=agent` &nbsp;·&nbsp; Model weights: [Release `v2.0-models`](https://github.com/blazingarrows1525/aeropulse-stgn/releases/tag/v2.0-models)
 
 ---
 
@@ -117,7 +120,7 @@ Untouched 2025 temporal test split (**`n = 450,000` flights**, base rate `22.89%
 
 `router` → `weather_agent` *(live NOAA METAR)* → `forecast_agent` *(GBDT/CQR/TreeSHAP)* → `shockwave_agent` *(Graph WaveNet tensor)* → `audit_agent` *(legacy audit & leaderboard)* → `policy_agent` *(asymmetric-cost recommendation)*
 
-Verified HTTP `200` returning deterministic briefs with zero hallucinated numbers and full per-node execution trace.
+Live in production at `POST https://aeropulse-api-two.vercel.app/api/agent/dispatch` — verified HTTP `200` returning live NOAA METAR, GBDT/CQR/TreeSHAP inference, Graph WaveNet cascades, audit stats, and deterministic briefs with full per-node execution trace.
 
 ---
 
