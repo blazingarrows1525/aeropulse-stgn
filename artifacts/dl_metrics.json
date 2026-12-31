@@ -1,0 +1,48 @@
+{
+  "resnet_plr_mt": {
+    "roc_auc": 0.85802,
+    "pr_auc": 0.73893,
+    "log_loss": 0.35312,
+    "brier": 0.10585,
+    "ece": 0.01711,
+    "f1_opt": 0.6587,
+    "opt_threshold": 0.3,
+    "precision_opt": 0.6858,
+    "recall_opt": 0.6337,
+    "f1_at_05": 0.6348,
+    "num_params": 2075914,
+    "train_sec": 349.9,
+    "family": "Deep Learning (Multi-Task PLR-ResNet)",
+    "severe60_auc": 0.89688
+  },
+  "ft_transformer": {
+    "roc_auc": 0.86026,
+    "pr_auc": 0.7434,
+    "log_loss": 0.34827,
+    "brier": 0.10459,
+    "ece": 0.0091,
+    "f1_opt": 0.6626,
+    "opt_threshold": 0.325,
+    "precision_opt": 0.701,
+    "recall_opt": 0.6282,
+    "f1_at_05": 0.6409,
+    "num_params": 373538,
+    "train_sec": 392.3,
+    "family": "Deep Learning (Transformer)"
+  },
+  "bigru_attn_seq": {
+    "roc_auc": 0.85663,
+    "pr_auc": 0.73631,
+    "log_loss": 0.35275,
+    "brier": 0.10619,
+    "ece": 0.00595,
+    "f1_opt": 0.656,
+    "opt_threshold": 0.325,
+    "precision_opt": 0.6881,
+    "recall_opt": 0.6267,
+    "f1_at_05": 0.6305,
+    "num_params": 223299,
+    "train_sec": 300.4,
+    "family": "Deep Learning (BiGRU-Attention Seq)"
+  }
+}

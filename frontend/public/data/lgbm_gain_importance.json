@@ -1,0 +1,122 @@
+[
+  {
+    "feature": "prior_leg_slack_ratio",
+    "gain": 1537588.7
+  },
+  {
+    "feature": "prior_leg_turnaround_min",
+    "gain": 1189566.0
+  },
+  {
+    "feature": "dest_iata",
+    "gain": 440976.3
+  },
+  {
+    "feature": "origin_iata",
+    "gain": 423420.9
+  },
+  {
+    "feature": "orig_stgnn_del15_h1",
+    "gain": 394359.2
+  },
+  {
+    "feature": "orig_stgnn_min_h1",
+    "gain": 322757.5
+  },
+  {
+    "feature": "prior_leg_available",
+    "gain": 317715.8
+  },
+  {
+    "feature": "prior_leg_arr_delay_min",
+    "gain": 193212.5
+  },
+  {
+    "feature": "dest_stgnn_del15_h3",
+    "gain": 136729.4
+  },
+  {
+    "feature": "operating_carrier",
+    "gain": 114804.4
+  },
+  {
+    "feature": "orig_stgnn_del15_h3",
+    "gain": 80908.4
+  },
+  {
+    "feature": "dep_hour_sin",
+    "gain": 60267.7
+  },
+  {
+    "feature": "dest_stgnn_min_h3",
+    "gain": 58228.8
+  },
+  {
+    "feature": "dest_stgnn_del15_h6",
+    "gain": 56618.4
+  },
+  {
+    "feature": "sched_block_speed",
+    "gain": 42376.4
+  },
+  {
+    "feature": "prior_leg_is_late15",
+    "gain": 40782.6
+  },
+  {
+    "feature": "te_route_del15",
+    "gain": 38262.5
+  },
+  {
+    "feature": "te_carrier_hour_del15",
+    "gain": 32749.2
+  },
+  {
+    "feature": "nas_roll_3h_mean_delay",
+    "gain": 29733.0
+  },
+  {
+    "feature": "crs_elapsed_min",
+    "gain": 22903.0
+  },
+  {
+    "feature": "dest_stgnn_del15_h1",
+    "gain": 21965.4
+  },
+  {
+    "feature": "dest_sched_arrivals_this_hour",
+    "gain": 19363.5
+  },
+  {
+    "feature": "doy_sin",
+    "gain": 18584.7
+  },
+  {
+    "feature": "origin_wx_severity",
+    "gain": 18228.0
+  },
+  {
+    "feature": "dep_hour_cos",
+    "gain": 17297.7
+  },
+  {
+    "feature": "doy_cos",
+    "gain": 16973.3
+  },
+  {
+    "feature": "origin_sched_departures_this_hour",
+    "gain": 16956.1
+  },
+  {
+    "feature": "wx_dest_relative_humidity_pct",
+    "gain": 16928.4
+  },
+  {
+    "feature": "wx_dest_ceiling_m",
+    "gain": 16725.9
+  },
+  {
+    "feature": "arr_hour_sin",
+    "gain": 16721.8
+  }
+]

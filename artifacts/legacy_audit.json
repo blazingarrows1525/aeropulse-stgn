@@ -1,0 +1,181 @@
+{
+  "created_at": "2026-12-31T09:36:22Z",
+  "legacy_dataset": {
+    "file": "flights.csv (2015 Kaggle/BTS)",
+    "size_bytes": 592406591,
+    "size_mb": 565.0,
+    "total_rows": 5819079.0,
+    "cancelled_rows": 89884.0,
+    "diverted_rows": 15187.0,
+    "missing_arr_delay": 105071.0,
+    "delayed_gt0_count": 2086896.0,
+    "delayed_gte15_count": 1063439.0,
+    "raw_distinct_origin_codes": 628.0,
+    "numeric_origin_id_rows": 486165.0,
+    "numeric_dest_id_rows": 486165.0,
+    "missing_tail_number": 14721.0,
+    "global_median_arr_delay": -5.0,
+    "oct_2015_numeric_id_resolution": {
+      "numeric_rows": 486165,
+      "matched_rows": 486151,
+      "distinct_numeric_ids": 306
+    },
+    "monthly_2015": [
+      {
+        "MONTH": 1,
+        "flights": 469968,
+        "del15_rate": 0.2099524521184299,
+        "mean_arr_delay": 5.813582983416227
+      },
+      {
+        "MONTH": 2,
+        "flights": 429191,
+        "del15_rate": 0.23347470827619873,
+        "mean_arr_delay": 8.320500020850556
+      },
+      {
+        "MONTH": 3,
+        "flights": 504312,
+        "del15_rate": 0.19395372842576675,
+        "mean_arr_delay": 4.92067265685641
+      },
+      {
+        "MONTH": 4,
+        "flights": 485151,
+        "del15_rate": 0.1716157086787508,
+        "mean_arr_delay": 3.1631900611579318
+      },
+      {
+        "MONTH": 5,
+        "flights": 496993,
+        "del15_rate": 0.18308311599723062,
+        "mean_arr_delay": 4.485018615679651
+      },
+      {
+        "MONTH": 6,
+        "flights": 503897,
+        "del15_rate": 0.23484367359444208,
+        "mean_arr_delay": 9.601590351569554
+      },
+      {
+        "MONTH": 7,
+        "flights": 520718,
+        "del15_rate": 0.20923473513950666,
+        "mean_arr_delay": 6.4317747052785466
+      },
+      {
+        "MONTH": 8,
+        "flights": 510536,
+        "del15_rate": 0.18674844629293033,
+        "mean_arr_delay": 4.607372469025074
+      },
+      {
+        "MONTH": 9,
+        "flights": 464946,
+        "del15_rate": 0.12995912609027746,
+        "mean_arr_delay": -0.7725709883956179
+      },
+      {
+        "MONTH": 10,
+        "flights": 486165,
+        "del15_rate": 0.1244185902029084,
+        "mean_arr_delay": -0.780389663641748
+      },
+      {
+        "MONTH": 11,
+        "flights": 467972,
+        "del15_rate": 0.1526298373370072,
+        "mean_arr_delay": 1.100783576682592
+      },
+      {
+        "MONTH": 12,
+        "flights": 479230,
+        "del15_rate": 0.2060219238392479,
+        "mean_arr_delay": 6.092902747824754
+      }
+    ]
+  },
+  "reproduced_benchmarks": {
+    "legacy_leaked_logreg": {
+      "accuracy": 0.8395,
+      "roc_auc": 0.8936,
+      "pr_auc": 0.8646,
+      "f1": 0.7478,
+      "log_loss": 0.4612,
+      "base_rate": 0.3572,
+      "n_test": 80000
+    },
+    "honest_leakfree_logreg_2015": {
+      "accuracy": 0.8209,
+      "roc_auc": 0.587,
+      "pr_auc": 0.2177,
+      "f1": 0.0,
+      "log_loss": 0.4695,
+      "base_rate": 0.1791,
+      "n_test": 63999
+    }
+  },
+  "findings": [
+    {
+      "id": "AUDIT-01",
+      "severity": "CRITICAL",
+      "title": "Post-departure data leakage inflates accuracy to ~84%",
+      "detail": "Notebook dropped ARRIVAL_DELAY, ARRIVAL_TIME, DEPARTURE_DELAY, but kept DEPARTURE_TIME, TAXI_OUT, WHEELS_OFF, ELAPSED_TIME, AIR_TIME, WHEELS_ON, TAXI_IN, DIVERTED, CANCELLED \u2014 reconstructing ARRIVAL_DELAY almost deterministically."
+    },
+    {
+      "id": "AUDIT-02",
+      "severity": "CRITICAL",
+      "title": "Test-set scaler leakage (fit_transform on X_test)",
+      "detail": "Cell 49 called scaler.fit_transform(X_test) instead of scaler.transform(X_test), leaking test distribution mean/variance."
+    },
+    {
+      "id": "AUDIT-03",
+      "severity": "HIGH",
+      "title": "105,071 cancelled & diverted flights silently labeled On-Time (0)",
+      "detail": "Global median imputation replaced missing ARRIVAL_DELAY with -5.0 min before creating FLIGHT_DELAYED = (ARRIVAL_DELAY > 0), corrupting 1.81% of labels."
+    },
+    {
+      "id": "AUDIT-04",
+      "severity": "HIGH",
+      "title": "Non-standard target threshold (>0 min instead of FAA >=15 min)",
+      "detail": "Official DOT/FAA on-time performance defines a delayed flight as arrival delay >= 15 minutes (ArrDel15)."
+    },
+    {
+      "id": "AUDIT-05",
+      "severity": "HIGH",
+      "title": "October 2015 DOT numeric AirportID mixed-type corruption",
+      "detail": "486,165 flights in Oct 2015 used 5-digit numeric DOT IDs (e.g. 14100, 14771) instead of IATA codes (PHL, SFO); raw LabelEncoder created 628 bogus origin categories instead of ~322."
+    },
+    {
+      "id": "AUDIT-06",
+      "severity": "HIGH",
+      "title": "Random 80/20 split violates temporal causality",
+      "detail": "Mixes flights from the same hour/storm across train and test, allowing memorization of day-specific convective disruptions."
+    },
+    {
+      "id": "AUDIT-07",
+      "severity": "HIGH",
+      "title": "Dropped TAIL_NUMBER & FLIGHT_NUMBER destroyed propagation signal",
+      "detail": "Eliminated aircraft rotation / turnaround delay cascades \u2014 the single strongest real-world causal predictor of late-aircraft delays."
+    },
+    {
+      "id": "AUDIT-08",
+      "severity": "CRITICAL",
+      "title": "Final RandomForest cell trained on synthetic make_classification() toy data",
+      "detail": "Cell 109 generated 1,000 fake rows (20 random features), producing the meaningless 'Feature 5 / Feature 18' feature_importance.png."
+    },
+    {
+      "id": "AUDIT-09",
+      "severity": "MEDIUM",
+      "title": "README discrepancy & missing probabilistic metrics",
+      "detail": "README claims Random Undersampling achieved 84% accuracy (actual undersampled cell scored 78.8%), links missing Flight_Delay_Prediction.ipynb, and omits ROC-AUC, PR-AUC, Brier, ECE, and uncertainty intervals."
+    },
+    {
+      "id": "AUDIT-10",
+      "severity": "MEDIUM",
+      "title": "Outdated single-year 2015 dataset (592 MB) with zero weather or graph features",
+      "detail": "Upgraded to 42.84M weather-joined flights (2019-2025-07, 211 cols) + 2025-08..2026-05 extension (~48.6M+ total), hourly NOAA ISD weather at origin/dest, and 100-airport spatio-temporal graph."
+    }
+  ],
+  "elapsed_s": 12.93
+}

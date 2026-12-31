@@ -1,0 +1,13 @@
+streamlit>=1.45
+pydeck>=0.9
+plotly>=5.24
+pandas>=2.2
+numpy>=1.26
+scipy>=1.13
+scikit-learn>=1.5
+joblib>=1.4
+httpx>=0.27
+lightgbm>=4.5
+xgboost>=2.1
+catboost>=1.2
+shap>=0.46

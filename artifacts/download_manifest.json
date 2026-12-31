@@ -1,0 +1,110 @@
+{
+  "created_at": "2026-12-31T09:46:33Z",
+  "total_elapsed_s": 66.55,
+  "total_files": 17,
+  "total_bytes": 4840775046,
+  "files": [
+    {
+      "path": "data\\arimancy\\flights_weather\\year=2019\\part-0.parquet",
+      "bytes": 799496971,
+      "status": "cached",
+      "seconds": 0.0
+    },
+    {
+      "path": "data\\arimancy\\flights_weather\\year=2020\\part-0.parquet",
+      "bytes": 524717390,
+      "status": "cached",
+      "seconds": 0.0
+    },
+    {
+      "path": "data\\arimancy\\flights_weather\\year=2021\\part-0.parquet",
+      "bytes": 643791138,
+      "status": "cached",
+      "seconds": 0.0
+    },
+    {
+      "path": "data\\arimancy\\flights_weather\\year=2022\\part-0.parquet",
+      "bytes": 725823728,
+      "status": "cached",
+      "seconds": 0.0
+    },
+    {
+      "path": "data\\arimancy\\flights_weather\\year=2023\\part-0.parquet",
+      "bytes": 731229952,
+      "status": "cached",
+      "seconds": 0.0
+    },
+    {
+      "path": "data\\arimancy\\flights_weather\\year=2024\\part-0.parquet",
+      "bytes": 757844415,
+      "status": "downloaded",
+      "seconds": 66.52
+    },
+    {
+      "path": "data\\arimancy\\flights_weather\\year=2025\\part-0.parquet",
+      "bytes": 457598732,
+      "status": "cached",
+      "seconds": 0.0
+    },
+    {
+      "path": "data\\rwcitek\\year=2025\\bts_2025_08.parquet",
+      "bytes": 21026651,
+      "status": "cached",
+      "seconds": 0.0
+    },
+    {
+      "path": "data\\rwcitek\\year=2025\\bts_2025_09.parquet",
+      "bytes": 19146432,
+      "status": "cached",
+      "seconds": 0.0
+    },
+    {
+      "path": "data\\rwcitek\\year=2025\\bts_2025_10.parquet",
+      "bytes": 20080301,
+      "status": "cached",
+      "seconds": 0.0
+    },
+    {
+      "path": "data\\rwcitek\\year=2025\\bts_2025_11.parquet",
+      "bytes": 20110150,
+      "status": "cached",
+      "seconds": 0.0
+    },
+    {
+      "path": "data\\rwcitek\\year=2025\\bts_2025_12.parquet",
+      "bytes": 20858558,
+      "status": "cached",
+      "seconds": 0.0
+    },
+    {
+      "path": "data\\rwcitek\\year=2026\\bts_2026_01.parquet",
+      "bytes": 17982314,
+      "status": "cached",
+      "seconds": 0.0
+    },
+    {
+      "path": "data\\rwcitek\\year=2026\\bts_2026_02.parquet",
+      "bytes": 17593216,
+      "status": "cached",
+      "seconds": 0.0
+    },
+    {
+      "path": "data\\rwcitek\\year=2026\\bts_2026_03.parquet",
+      "bytes": 21072804,
+      "status": "cached",
+      "seconds": 0.0
+    },
+    {
+      "path": "data\\rwcitek\\year=2026\\bts_2026_04.parquet",
+      "bytes": 20013330,
+      "status": "cached",
+      "seconds": 0.0
+    },
+    {
+      "path": "data\\rwcitek\\year=2026\\bts_2026_05.parquet",
+      "bytes": 22388964,
+      "status": "cached",
+      "seconds": 0.0
+    }
+  ]
+}

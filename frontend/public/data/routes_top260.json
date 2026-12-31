@@ -1,0 +1,2082 @@
+[
+  {
+    "origin": "LAX",
+    "dest": "SFO",
+    "flights": 61299,
+    "avg_dist_mi": 337.0,
+    "del15_rate": 0.2112,
+    "mean_arr_delay": 4.23
+  },
+  {
+    "origin": "SFO",
+    "dest": "LAX",
+    "flights": 61269,
+    "avg_dist_mi": 337.0,
+    "del15_rate": 0.1751,
+    "mean_arr_delay": 1.2
+  },
+  {
+    "origin": "OGG",
+    "dest": "HNL",
+    "flights": 54318,
+    "avg_dist_mi": 100.0,
+    "del15_rate": 0.1593,
+    "mean_arr_delay": 3.07
+  },
+  {
+    "origin": "HNL",
+    "dest": "OGG",
+    "flights": 54316,
+    "avg_dist_mi": 100.0,
+    "del15_rate": 0.1325,
+    "mean_arr_delay": 2.66
+  },
+  {
+    "origin": "ORD",
+    "dest": "LGA",
+    "flights": 54095,
+    "avg_dist_mi": 733.0,
+    "del15_rate": 0.2366,
+    "mean_arr_delay": 9.53
+  },
+  {
+    "origin": "LGA",
+    "dest": "ORD",
+    "flights": 54070,
+    "avg_dist_mi": 733.0,
+    "del15_rate": 0.2018,
+    "mean_arr_delay": 4.33
+  },
+  {
+    "origin": "LAX",
+    "dest": "LAS",
+    "flights": 53316,
+    "avg_dist_mi": 236.0,
+    "del15_rate": 0.2047,
+    "mean_arr_delay": 5.93
+  },
+  {
+    "origin": "LAS",
+    "dest": "LAX",
+    "flights": 53199,
+    "avg_dist_mi": 236.0,
+    "del15_rate": 0.2059,
+    "mean_arr_delay": 6.05
+  },
+  {
+    "origin": "LAX",
+    "dest": "JFK",
+    "flights": 50994,
+    "avg_dist_mi": 2475.0,
+    "del15_rate": 0.1869,
+    "mean_arr_delay": 2.76
+  },
+  {
+    "origin": "JFK",
+    "dest": "LAX",
+    "flights": 50937,
+    "avg_dist_mi": 2475.0,
+    "del15_rate": 0.1882,
+    "mean_arr_delay": -1.38
+  },
+  {
+    "origin": "MCO",
+    "dest": "ATL",
+    "flights": 44227,
+    "avg_dist_mi": 404.0,
+    "del15_rate": 0.1966,
+    "mean_arr_delay": 7.62
+  },
+  {
+    "origin": "ATL",
+    "dest": "MCO",
+    "flights": 44133,
+    "avg_dist_mi": 404.0,
+    "del15_rate": 0.2128,
+    "mean_arr_delay": 8.4
+  },
+  {
+    "origin": "BOS",
+    "dest": "DCA",
+    "flights": 44009,
+    "avg_dist_mi": 399.0,
+    "del15_rate": 0.1787,
+    "mean_arr_delay": 2.54
+  },
+  {
+    "origin": "DCA",
+    "dest": "BOS",
+    "flights": 43953,
+    "avg_dist_mi": 399.0,
+    "del15_rate": 0.1955,
+    "mean_arr_delay": 5.44
+  },
+  {
+    "origin": "DEN",
+    "dest": "PHX",
+    "flights": 43649,
+    "avg_dist_mi": 602.0,
+    "del15_rate": 0.2221,
+    "mean_arr_delay": 6.76
+  },
+  {
+    "origin": "PHX",
+    "dest": "DEN",
+    "flights": 43648,
+    "avg_dist_mi": 602.0,
+    "del15_rate": 0.1906,
+    "mean_arr_delay": 4.91
+  },
+  {
+    "origin": "FLL",
+    "dest": "ATL",
+    "flights": 41060,
+    "avg_dist_mi": 581.0,
+    "del15_rate": 0.2108,
+    "mean_arr_delay": 8.01
+  },
+  {
+    "origin": "ATL",
+    "dest": "FLL",
+    "flights": 41056,
+    "avg_dist_mi": 581.0,
+    "del15_rate": 0.2107,
+    "mean_arr_delay": 7.34
+  },
+  {
+    "origin": "LAS",
+    "dest": "DEN",
+    "flights": 40538,
+    "avg_dist_mi": 628.0,
+    "del15_rate": 0.2283,
+    "mean_arr_delay": 7.8
+  },
+  {
+    "origin": "DEN",
+    "dest": "LAS",
+    "flights": 40491,
+    "avg_dist_mi": 628.0,
+    "del15_rate": 0.24,
+    "mean_arr_delay": 8.18
+  },
+  {
+    "origin": "LGA",
+    "dest": "ATL",
+    "flights": 39814,
+    "avg_dist_mi": 762.0,
+    "del15_rate": 0.1782,
+    "mean_arr_delay": 0.45
+  },
+  {
+    "origin": "ATL",
+    "dest": "LGA",
+    "flights": 39807,
+    "avg_dist_mi": 762.0,
+    "del15_rate": 0.1915,
+    "mean_arr_delay": 3.85
+  },
+  {
+    "origin": "SEA",
+    "dest": "LAX",
+    "flights": 39198,
+    "avg_dist_mi": 954.0,
+    "del15_rate": 0.1606,
+    "mean_arr_delay": 0.52
+  },
+  {
+    "origin": "LAX",
+    "dest": "SEA",
+    "flights": 39169,
+    "avg_dist_mi": 954.0,
+    "del15_rate": 0.1403,
+    "mean_arr_delay": -2.42
+  },
+  {
+    "origin": "LGA",
+    "dest": "BOS",
+    "flights": 38511,
+    "avg_dist_mi": 184.0,
+    "del15_rate": 0.1961,
+    "mean_arr_delay": 3.11
+  },
+  {
+    "origin": "BOS",
+    "dest": "LGA",
+    "flights": 38434,
+    "avg_dist_mi": 184.0,
+    "del15_rate": 0.1931,
+    "mean_arr_delay": 3.84
+  },
+  {
+    "origin": "DEN",
+    "dest": "SLC",
+    "flights": 38409,
+    "avg_dist_mi": 391.0,
+    "del15_rate": 0.2159,
+    "mean_arr_delay": 6.18
+  },
+  {
+    "origin": "SLC",
+    "dest": "DEN",
+    "flights": 38381,
+    "avg_dist_mi": 391.0,
+    "del15_rate": 0.2007,
+    "mean_arr_delay": 6.18
+  },
+  {
+    "origin": "KOA",
+    "dest": "HNL",
+    "flights": 37636,
+    "avg_dist_mi": 163.0,
+    "del15_rate": 0.1287,
+    "mean_arr_delay": 1.12
+  },
+  {
+    "origin": "HNL",
+    "dest": "KOA",
+    "flights": 37633,
+    "avg_dist_mi": 163.0,
+    "del15_rate": 0.1179,
+    "mean_arr_delay": 1.54
+  },
+  {
+    "origin": "DEN",
+    "dest": "LAX",
+    "flights": 37630,
+    "avg_dist_mi": 862.0,
+    "del15_rate": 0.2012,
+    "mean_arr_delay": 4.73
+  },
+  {
+    "origin": "SEA",
+    "dest": "ANC",
+    "flights": 37494,
+    "avg_dist_mi": 1448.0,
+    "del15_rate": 0.2093,
+    "mean_arr_delay": 2.17
+  },
+  {
+    "origin": "LAX",
+    "dest": "DEN",
+    "flights": 37457,
+    "avg_dist_mi": 862.0,
+    "del15_rate": 0.1611,
+    "mean_arr_delay": 1.24
+  },
+  {
+    "origin": "ANC",
+    "dest": "SEA",
+    "flights": 37184,
+    "avg_dist_mi": 1448.0,
+    "del15_rate": 0.1324,
+    "mean_arr_delay": -2.48
+  },
+  {
+    "origin": "HNL",
+    "dest": "LIH",
+    "flights": 37050,
+    "avg_dist_mi": 102.0,
+    "del15_rate": 0.1286,
+    "mean_arr_delay": 2.6
+  },
+  {
+    "origin": "LIH",
+    "dest": "HNL",
+    "flights": 37045,
+    "avg_dist_mi": 102.0,
+    "del15_rate": 0.1424,
+    "mean_arr_delay": 2.39
+  },
+  {
+    "origin": "SFO",
+    "dest": "SEA",
+    "flights": 36499,
+    "avg_dist_mi": 679.0,
+    "del15_rate": 0.1846,
+    "mean_arr_delay": 1.55
+  },
+  {
+    "origin": "SEA",
+    "dest": "SFO",
+    "flights": 36481,
+    "avg_dist_mi": 679.0,
+    "del15_rate": 0.2085,
+    "mean_arr_delay": 4.05
+  },
+  {
+    "origin": "LAX",
+    "dest": "PHX",
+    "flights": 35401,
+    "avg_dist_mi": 370.0,
+    "del15_rate": 0.1667,
+    "mean_arr_delay": 3.32
+  },
+  {
+    "origin": "PHX",
+    "dest": "LAX",
+    "flights": 35311,
+    "avg_dist_mi": 370.0,
+    "del15_rate": 0.1561,
+    "mean_arr_delay": 0.71
+  },
+  {
+    "origin": "ATL",
+    "dest": "MIA",
+    "flights": 35008,
+    "avg_dist_mi": 594.0,
+    "del15_rate": 0.214,
+    "mean_arr_delay": 8.97
+  },
+  {
+    "origin": "MIA",
+    "dest": "ATL",
+    "flights": 34993,
+    "avg_dist_mi": 594.0,
+    "del15_rate": 0.2136,
+    "mean_arr_delay": 9.37
+  },
+  {
+    "origin": "LAX",
+    "dest": "DFW",
+    "flights": 34942,
+    "avg_dist_mi": 1235.0,
+    "del15_rate": 0.1843,
+    "mean_arr_delay": 7.03
+  },
+  {
+    "origin": "DFW",
+    "dest": "LAX",
+    "flights": 34924,
+    "avg_dist_mi": 1235.0,
+    "del15_rate": 0.2234,
+    "mean_arr_delay": 7.28
+  },
+  {
+    "origin": "MCO",
+    "dest": "EWR",
+    "flights": 34776,
+    "avg_dist_mi": 937.0,
+    "del15_rate": 0.2789,
+    "mean_arr_delay": 15.1
+  },
+  {
+    "origin": "EWR",
+    "dest": "MCO",
+    "flights": 34761,
+    "avg_dist_mi": 937.0,
+    "del15_rate": 0.2592,
+    "mean_arr_delay": 11.36
+  },
+  {
+    "origin": "ORD",
+    "dest": "LAX",
+    "flights": 34456,
+    "avg_dist_mi": 1744.0,
+    "del15_rate": 0.2102,
+    "mean_arr_delay": 4.83
+  },
+  {
+    "origin": "LAX",
+    "dest": "ORD",
+    "flights": 34428,
+    "avg_dist_mi": 1744.0,
+    "del15_rate": 0.1598,
+    "mean_arr_delay": 1.94
+  },
+  {
+    "origin": "TPA",
+    "dest": "ATL",
+    "flights": 34100,
+    "avg_dist_mi": 406.0,
+    "del15_rate": 0.1419,
+    "mean_arr_delay": 2.28
+  },
+  {
+    "origin": "SEA",
+    "dest": "DEN",
+    "flights": 34087,
+    "avg_dist_mi": 1024.0,
+    "del15_rate": 0.1876,
+    "mean_arr_delay": 3.5
+  },
+  {
+    "origin": "DEN",
+    "dest": "SEA",
+    "flights": 34058,
+    "avg_dist_mi": 1024.0,
+    "del15_rate": 0.2172,
+    "mean_arr_delay": 4.92
+  },
+  {
+    "origin": "ATL",
+    "dest": "TPA",
+    "flights": 34046,
+    "avg_dist_mi": 406.0,
+    "del15_rate": 0.1883,
+    "mean_arr_delay": 6.16
+  },
+  {
+    "origin": "LAS",
+    "dest": "SEA",
+    "flights": 33923,
+    "avg_dist_mi": 867.0,
+    "del15_rate": 0.1822,
+    "mean_arr_delay": 2.21
+  },
+  {
+    "origin": "SEA",
+    "dest": "LAS",
+    "flights": 33892,
+    "avg_dist_mi": 867.0,
+    "del15_rate": 0.19,
+    "mean_arr_delay": 3.95
+  },
+  {
+    "origin": "PHX",
+    "dest": "SEA",
+    "flights": 33855,
+    "avg_dist_mi": 1107.0,
+    "del15_rate": 0.1538,
+    "mean_arr_delay": 0.42
+  },
+  {
+    "origin": "SEA",
+    "dest": "PHX",
+    "flights": 33832,
+    "avg_dist_mi": 1107.0,
+    "del15_rate": 0.1675,
+    "mean_arr_delay": 2.33
+  },
+  {
+    "origin": "SFO",
+    "dest": "JFK",
+    "flights": 33041,
+    "avg_dist_mi": 2586.0,
+    "del15_rate": 0.1783,
+    "mean_arr_delay": 0.36
+  },
+  {
+    "origin": "JFK",
+    "dest": "SFO",
+    "flights": 33038,
+    "avg_dist_mi": 2586.0,
+    "del15_rate": 0.1862,
+    "mean_arr_delay": -4.02
+  },
+  {
+    "origin": "ATL",
+    "dest": "ORD",
+    "flights": 32732,
+    "avg_dist_mi": 606.0,
+    "del15_rate": 0.1949,
+    "mean_arr_delay": 6.38
+  },
+  {
+    "origin": "ORD",
+    "dest": "DEN",
+    "flights": 32670,
+    "avg_dist_mi": 888.0,
+    "del15_rate": 0.2189,
+    "mean_arr_delay": 6.26
+  },
+  {
+    "origin": "ORD",
+    "dest": "ATL",
+    "flights": 32647,
+    "avg_dist_mi": 606.0,
+    "del15_rate": 0.2009,
+    "mean_arr_delay": 7.26
+  },
+  {
+    "origin": "DEN",
+    "dest": "ORD",
+    "flights": 32627,
+    "avg_dist_mi": 888.0,
+    "del15_rate": 0.2319,
+    "mean_arr_delay": 9.94
+  },
+  {
+    "origin": "ATL",
+    "dest": "DCA",
+    "flights": 32549,
+    "avg_dist_mi": 547.0,
+    "del15_rate": 0.1719,
+    "mean_arr_delay": 3.3
+  },
+  {
+    "origin": "DCA",
+    "dest": "ATL",
+    "flights": 32517,
+    "avg_dist_mi": 547.0,
+    "del15_rate": 0.1461,
+    "mean_arr_delay": 0.36
+  },
+  {
+    "origin": "BOS",
+    "dest": "ORD",
+    "flights": 32475,
+    "avg_dist_mi": 867.0,
+    "del15_rate": 0.1773,
+    "mean_arr_delay": 3.19
+  },
+  {
+    "origin": "ORD",
+    "dest": "BOS",
+    "flights": 32447,
+    "avg_dist_mi": 867.0,
+    "del15_rate": 0.2128,
+    "mean_arr_delay": 7.19
+  },
+  {
+    "origin": "ATL",
+    "dest": "DFW",
+    "flights": 32191,
+    "avg_dist_mi": 731.0,
+    "del15_rate": 0.2076,
+    "mean_arr_delay": 7.81
+  },
+  {
+    "origin": "DFW",
+    "dest": "ATL",
+    "flights": 32179,
+    "avg_dist_mi": 731.0,
+    "del15_rate": 0.1982,
+    "mean_arr_delay": 7.08
+  },
+  {
+    "origin": "ORD",
+    "dest": "DFW",
+    "flights": 32064,
+    "avg_dist_mi": 801.0,
+    "del15_rate": 0.2339,
+    "mean_arr_delay": 8.22
+  },
+  {
+    "origin": "DFW",
+    "dest": "ORD",
+    "flights": 32033,
+    "avg_dist_mi": 801.0,
+    "del15_rate": 0.2072,
+    "mean_arr_delay": 6.85
+  },
+  {
+    "origin": "SAN",
+    "dest": "SFO",
+    "flights": 32012,
+    "avg_dist_mi": 447.0,
+    "del15_rate": 0.2175,
+    "mean_arr_delay": 4.96
+  },
+  {
+    "origin": "SFO",
+    "dest": "SAN",
+    "flights": 31951,
+    "avg_dist_mi": 447.0,
+    "del15_rate": 0.1735,
+    "mean_arr_delay": 1.92
+  },
+  {
+    "origin": "ORD",
+    "dest": "DCA",
+    "flights": 31716,
+    "avg_dist_mi": 612.0,
+    "del15_rate": 0.2009,
+    "mean_arr_delay": 5.35
+  },
+  {
+    "origin": "DCA",
+    "dest": "ORD",
+    "flights": 31705,
+    "avg_dist_mi": 612.0,
+    "del15_rate": 0.1534,
+    "mean_arr_delay": 0.52
+  },
+  {
+    "origin": "PDX",
+    "dest": "SEA",
+    "flights": 31475,
+    "avg_dist_mi": 129.0,
+    "del15_rate": 0.125,
+    "mean_arr_delay": 0.21
+  },
+  {
+    "origin": "SEA",
+    "dest": "PDX",
+    "flights": 31221,
+    "avg_dist_mi": 129.0,
+    "del15_rate": 0.1601,
+    "mean_arr_delay": 2.7
+  },
+  {
+    "origin": "MCO",
+    "dest": "SJU",
+    "flights": 31147,
+    "avg_dist_mi": 1189.0,
+    "del15_rate": 0.2733,
+    "mean_arr_delay": 13.42
+  },
+  {
+    "origin": "SJU",
+    "dest": "MCO",
+    "flights": 31120,
+    "avg_dist_mi": 1189.0,
+    "del15_rate": 0.2442,
+    "mean_arr_delay": 12.39
+  },
+  {
+    "origin": "ATL",
+    "dest": "DEN",
+    "flights": 30894,
+    "avg_dist_mi": 1199.0,
+    "del15_rate": 0.1943,
+    "mean_arr_delay": 4.45
+  },
+  {
+    "origin": "PHX",
+    "dest": "LAS",
+    "flights": 30856,
+    "avg_dist_mi": 255.0,
+    "del15_rate": 0.209,
+    "mean_arr_delay": 6.68
+  },
+  {
+    "origin": "DEN",
+    "dest": "ATL",
+    "flights": 30830,
+    "avg_dist_mi": 1199.0,
+    "del15_rate": 0.2044,
+    "mean_arr_delay": 6.0
+  },
+  {
+    "origin": "LAS",
+    "dest": "PHX",
+    "flights": 30790,
+    "avg_dist_mi": 255.0,
+    "del15_rate": 0.2126,
+    "mean_arr_delay": 7.26
+  },
+  {
+    "origin": "ATL",
+    "dest": "EWR",
+    "flights": 30771,
+    "avg_dist_mi": 746.0,
+    "del15_rate": 0.224,
+    "mean_arr_delay": 9.49
+  },
+  {
+    "origin": "EWR",
+    "dest": "ATL",
+    "flights": 30765,
+    "avg_dist_mi": 746.0,
+    "del15_rate": 0.1879,
+    "mean_arr_delay": 5.24
+  },
+  {
+    "origin": "SFO",
+    "dest": "LAS",
+    "flights": 30184,
+    "avg_dist_mi": 414.0,
+    "del15_rate": 0.2138,
+    "mean_arr_delay": 6.67
+  },
+  {
+    "origin": "DEN",
+    "dest": "DFW",
+    "flights": 30179,
+    "avg_dist_mi": 641.0,
+    "del15_rate": 0.2301,
+    "mean_arr_delay": 10.76
+  },
+  {
+    "origin": "DFW",
+    "dest": "DEN",
+    "flights": 30164,
+    "avg_dist_mi": 641.0,
+    "del15_rate": 0.244,
+    "mean_arr_delay": 11.09
+  },
+  {
+    "origin": "LAS",
+    "dest": "SFO",
+    "flights": 30122,
+    "avg_dist_mi": 414.0,
+    "del15_rate": 0.2491,
+    "mean_arr_delay": 8.85
+  },
+  {
+    "origin": "MCO",
+    "dest": "PHL",
+    "flights": 29978,
+    "avg_dist_mi": 861.0,
+    "del15_rate": 0.2478,
+    "mean_arr_delay": 12.46
+  },
+  {
+    "origin": "PHL",
+    "dest": "MCO",
+    "flights": 29967,
+    "avg_dist_mi": 861.0,
+    "del15_rate": 0.2286,
+    "mean_arr_delay": 8.28
+  },
+  {
+    "origin": "ATL",
+    "dest": "PHL",
+    "flights": 29901,
+    "avg_dist_mi": 666.0,
+    "del15_rate": 0.1707,
+    "mean_arr_delay": 3.74
+  },
+  {
+    "origin": "ATL",
+    "dest": "BWI",
+    "flights": 29891,
+    "avg_dist_mi": 577.0,
+    "del15_rate": 0.1727,
+    "mean_arr_delay": 3.96
+  },
+  {
+    "origin": "SJC",
+    "dest": "SAN",
+    "flights": 29884,
+    "avg_dist_mi": 417.0,
+    "del15_rate": 0.1515,
+    "mean_arr_delay": 1.67
+  },
+  {
+    "origin": "PHL",
+    "dest": "ATL",
+    "flights": 29883,
+    "avg_dist_mi": 666.0,
+    "del15_rate": 0.1473,
+    "mean_arr_delay": -1.04
+  },
+  {
+    "origin": "BWI",
+    "dest": "ATL",
+    "flights": 29824,
+    "avg_dist_mi": 577.0,
+    "del15_rate": 0.1678,
+    "mean_arr_delay": 3.26
+  },
+  {
+    "origin": "MSP",
+    "dest": "ORD",
+    "flights": 29697,
+    "avg_dist_mi": 334.0,
+    "del15_rate": 0.1851,
+    "mean_arr_delay": 5.52
+  },
+  {
+    "origin": "ORD",
+    "dest": "MSP",
+    "flights": 29683,
+    "avg_dist_mi": 334.0,
+    "del15_rate": 0.1971,
+    "mean_arr_delay": 6.58
+  },
+  {
+    "origin": "SAN",
+    "dest": "SJC",
+    "flights": 29635,
+    "avg_dist_mi": 417.0,
+    "del15_rate": 0.1619,
+    "mean_arr_delay": 1.59
+  },
+  {
+    "origin": "DFW",
+    "dest": "LGA",
+    "flights": 29474,
+    "avg_dist_mi": 1389.0,
+    "del15_rate": 0.2228,
+    "mean_arr_delay": 6.33
+  },
+  {
+    "origin": "LGA",
+    "dest": "DFW",
+    "flights": 29466,
+    "avg_dist_mi": 1389.0,
+    "del15_rate": 0.2054,
+    "mean_arr_delay": 2.52
+  },
+  {
+    "origin": "DEN",
+    "dest": "MSP",
+    "flights": 29070,
+    "avg_dist_mi": 680.0,
+    "del15_rate": 0.1977,
+    "mean_arr_delay": 5.33
+  },
+  {
+    "origin": "MSP",
+    "dest": "DEN",
+    "flights": 29052,
+    "avg_dist_mi": 680.0,
+    "del15_rate": 0.1706,
+    "mean_arr_delay": 0.96
+  },
+  {
+    "origin": "DCA",
+    "dest": "LGA",
+    "flights": 28787,
+    "avg_dist_mi": 214.0,
+    "del15_rate": 0.2124,
+    "mean_arr_delay": 4.82
+  },
+  {
+    "origin": "LGA",
+    "dest": "DCA",
+    "flights": 28702,
+    "avg_dist_mi": 214.0,
+    "del15_rate": 0.1826,
+    "mean_arr_delay": 1.49
+  },
+  {
+    "origin": "DFW",
+    "dest": "LAS",
+    "flights": 28675,
+    "avg_dist_mi": 1055.0,
+    "del15_rate": 0.2689,
+    "mean_arr_delay": 13.18
+  },
+  {
+    "origin": "LAS",
+    "dest": "DFW",
+    "flights": 28662,
+    "avg_dist_mi": 1055.0,
+    "del15_rate": 0.2021,
+    "mean_arr_delay": 9.51
+  },
+  {
+    "origin": "ATL",
+    "dest": "LAX",
+    "flights": 28498,
+    "avg_dist_mi": 1947.0,
+    "del15_rate": 0.2038,
+    "mean_arr_delay": 3.12
+  },
+  {
+    "origin": "LAX",
+    "dest": "ATL",
+    "flights": 28411,
+    "avg_dist_mi": 1947.0,
+    "del15_rate": 0.1755,
+    "mean_arr_delay": 3.0
+  },
+  {
+    "origin": "CLT",
+    "dest": "ATL",
+    "flights": 28398,
+    "avg_dist_mi": 226.0,
+    "del15_rate": 0.1432,
+    "mean_arr_delay": 1.04
+  },
+  {
+    "origin": "ATL",
+    "dest": "CLT",
+    "flights": 28369,
+    "avg_dist_mi": 226.0,
+    "del15_rate": 0.1408,
+    "mean_arr_delay": 0.63
+  },
+  {
+    "origin": "SAN",
+    "dest": "SMF",
+    "flights": 28319,
+    "avg_dist_mi": 480.0,
+    "del15_rate": 0.1629,
+    "mean_arr_delay": 1.35
+  },
+  {
+    "origin": "SMF",
+    "dest": "SAN",
+    "flights": 28210,
+    "avg_dist_mi": 480.0,
+    "del15_rate": 0.1532,
+    "mean_arr_delay": 2.65
+  },
+  {
+    "origin": "ORD",
+    "dest": "PHX",
+    "flights": 28164,
+    "avg_dist_mi": 1440.0,
+    "del15_rate": 0.208,
+    "mean_arr_delay": 4.98
+  },
+  {
+    "origin": "PHX",
+    "dest": "ORD",
+    "flights": 28161,
+    "avg_dist_mi": 1440.0,
+    "del15_rate": 0.1725,
+    "mean_arr_delay": 2.18
+  },
+  {
+    "origin": "LAS",
+    "dest": "SAN",
+    "flights": 27945,
+    "avg_dist_mi": 258.0,
+    "del15_rate": 0.2495,
+    "mean_arr_delay": 7.94
+  },
+  {
+    "origin": "JFK",
+    "dest": "BOS",
+    "flights": 27904,
+    "avg_dist_mi": 187.0,
+    "del15_rate": 0.2278,
+    "mean_arr_delay": 7.95
+  },
+  {
+    "origin": "BOS",
+    "dest": "JFK",
+    "flights": 27845,
+    "avg_dist_mi": 187.0,
+    "del15_rate": 0.1941,
+    "mean_arr_delay": 5.66
+  },
+  {
+    "origin": "DFW",
+    "dest": "IAH",
+    "flights": 27696,
+    "avg_dist_mi": 224.0,
+    "del15_rate": 0.2372,
+    "mean_arr_delay": 11.47
+  },
+  {
+    "origin": "IAH",
+    "dest": "DFW",
+    "flights": 27694,
+    "avg_dist_mi": 224.0,
+    "del15_rate": 0.239,
+    "mean_arr_delay": 13.56
+  },
+  {
+    "origin": "SAN",
+    "dest": "LAS",
+    "flights": 27693,
+    "avg_dist_mi": 258.0,
+    "del15_rate": 0.2005,
+    "mean_arr_delay": 5.32
+  },
+  {
+    "origin": "LAX",
+    "dest": "HNL",
+    "flights": 27639,
+    "avg_dist_mi": 2556.0,
+    "del15_rate": 0.1888,
+    "mean_arr_delay": 2.62
+  },
+  {
+    "origin": "HNL",
+    "dest": "LAX",
+    "flights": 27575,
+    "avg_dist_mi": 2556.0,
+    "del15_rate": 0.148,
+    "mean_arr_delay": 1.68
+  },
+  {
+    "origin": "ORD",
+    "dest": "DTW",
+    "flights": 27475,
+    "avg_dist_mi": 235.0,
+    "del15_rate": 0.1825,
+    "mean_arr_delay": 5.95
+  },
+  {
+    "origin": "DTW",
+    "dest": "ORD",
+    "flights": 27468,
+    "avg_dist_mi": 235.0,
+    "del15_rate": 0.1733,
+    "mean_arr_delay": 4.36
+  },
+  {
+    "origin": "LAX",
+    "dest": "SJC",
+    "flights": 27450,
+    "avg_dist_mi": 308.0,
+    "del15_rate": 0.1369,
+    "mean_arr_delay": -0.91
+  },
+  {
+    "origin": "SJC",
+    "dest": "LAX",
+    "flights": 27266,
+    "avg_dist_mi": 308.0,
+    "del15_rate": 0.1201,
+    "mean_arr_delay": -3.18
+  },
+  {
+    "origin": "LGA",
+    "dest": "MIA",
+    "flights": 27263,
+    "avg_dist_mi": 1096.0,
+    "del15_rate": 0.2204,
+    "mean_arr_delay": 4.01
+  },
+  {
+    "origin": "MIA",
+    "dest": "LGA",
+    "flights": 27248,
+    "avg_dist_mi": 1096.0,
+    "del15_rate": 0.2455,
+    "mean_arr_delay": 8.85
+  },
+  {
+    "origin": "FLL",
+    "dest": "EWR",
+    "flights": 26882,
+    "avg_dist_mi": 1065.0,
+    "del15_rate": 0.2754,
+    "mean_arr_delay": 14.37
+  },
+  {
+    "origin": "EWR",
+    "dest": "FLL",
+    "flights": 26882,
+    "avg_dist_mi": 1065.0,
+    "del15_rate": 0.2638,
+    "mean_arr_delay": 10.51
+  },
+  {
+    "origin": "LAX",
+    "dest": "SLC",
+    "flights": 26720,
+    "avg_dist_mi": 590.0,
+    "del15_rate": 0.1393,
+    "mean_arr_delay": 1.57
+  },
+  {
+    "origin": "SLC",
+    "dest": "LAX",
+    "flights": 26598,
+    "avg_dist_mi": 590.0,
+    "del15_rate": 0.1628,
+    "mean_arr_delay": 2.14
+  },
+  {
+    "origin": "CLT",
+    "dest": "LGA",
+    "flights": 26505,
+    "avg_dist_mi": 544.0,
+    "del15_rate": 0.214,
+    "mean_arr_delay": 6.98
+  },
+  {
+    "origin": "LGA",
+    "dest": "CLT",
+    "flights": 26500,
+    "avg_dist_mi": 544.0,
+    "del15_rate": 0.1571,
+    "mean_arr_delay": -1.67
+  },
+  {
+    "origin": "MIA",
+    "dest": "JFK",
+    "flights": 26482,
+    "avg_dist_mi": 1089.0,
+    "del15_rate": 0.2735,
+    "mean_arr_delay": 15.15
+  },
+  {
+    "origin": "JFK",
+    "dest": "MIA",
+    "flights": 26474,
+    "avg_dist_mi": 1089.0,
+    "del15_rate": 0.2395,
+    "mean_arr_delay": 7.17
+  },
+  {
+    "origin": "GEG",
+    "dest": "SEA",
+    "flights": 26239,
+    "avg_dist_mi": 224.0,
+    "del15_rate": 0.1299,
+    "mean_arr_delay": 0.3
+  },
+  {
+    "origin": "PHL",
+    "dest": "BOS",
+    "flights": 26174,
+    "avg_dist_mi": 280.0,
+    "del15_rate": 0.1785,
+    "mean_arr_delay": 2.59
+  },
+  {
+    "origin": "SEA",
+    "dest": "GEG",
+    "flights": 26161,
+    "avg_dist_mi": 224.0,
+    "del15_rate": 0.1584,
+    "mean_arr_delay": 3.53
+  },
+  {
+    "origin": "MCO",
+    "dest": "BWI",
+    "flights": 26133,
+    "avg_dist_mi": 787.0,
+    "del15_rate": 0.2352,
+    "mean_arr_delay": 8.89
+  },
+  {
+    "origin": "BOS",
+    "dest": "PHL",
+    "flights": 26101,
+    "avg_dist_mi": 280.0,
+    "del15_rate": 0.1634,
+    "mean_arr_delay": 1.54
+  },
+  {
+    "origin": "SLC",
+    "dest": "PHX",
+    "flights": 26054,
+    "avg_dist_mi": 507.0,
+    "del15_rate": 0.1688,
+    "mean_arr_delay": 4.15
+  },
+  {
+    "origin": "PHX",
+    "dest": "SLC",
+    "flights": 25990,
+    "avg_dist_mi": 507.0,
+    "del15_rate": 0.1617,
+    "mean_arr_delay": 2.5
+  },
+  {
+    "origin": "SFO",
+    "dest": "DEN",
+    "flights": 25990,
+    "avg_dist_mi": 967.0,
+    "del15_rate": 0.1933,
+    "mean_arr_delay": 4.38
+  },
+  {
+    "origin": "BWI",
+    "dest": "MCO",
+    "flights": 25986,
+    "avg_dist_mi": 787.0,
+    "del15_rate": 0.2415,
+    "mean_arr_delay": 8.74
+  },
+  {
+    "origin": "PHX",
+    "dest": "SAN",
+    "flights": 25933,
+    "avg_dist_mi": 304.0,
+    "del15_rate": 0.1849,
+    "mean_arr_delay": 4.49
+  },
+  {
+    "origin": "SAN",
+    "dest": "PHX",
+    "flights": 25927,
+    "avg_dist_mi": 304.0,
+    "del15_rate": 0.1619,
+    "mean_arr_delay": 2.8
+  },
+  {
+    "origin": "DEN",
+    "dest": "SFO",
+    "flights": 25892,
+    "avg_dist_mi": 967.0,
+    "del15_rate": 0.2618,
+    "mean_arr_delay": 9.18
+  },
+  {
+    "origin": "EWR",
+    "dest": "ORD",
+    "flights": 25769,
+    "avg_dist_mi": 719.0,
+    "del15_rate": 0.2241,
+    "mean_arr_delay": 7.94
+  },
+  {
+    "origin": "ORD",
+    "dest": "EWR",
+    "flights": 25745,
+    "avg_dist_mi": 719.0,
+    "del15_rate": 0.2613,
+    "mean_arr_delay": 11.6
+  },
+  {
+    "origin": "ATL",
+    "dest": "DTW",
+    "flights": 25657,
+    "avg_dist_mi": 594.0,
+    "del15_rate": 0.1575,
+    "mean_arr_delay": 3.35
+  },
+  {
+    "origin": "IAH",
+    "dest": "DEN",
+    "flights": 25654,
+    "avg_dist_mi": 862.0,
+    "del15_rate": 0.2044,
+    "mean_arr_delay": 6.5
+  },
+  {
+    "origin": "DTW",
+    "dest": "ATL",
+    "flights": 25651,
+    "avg_dist_mi": 594.0,
+    "del15_rate": 0.139,
+    "mean_arr_delay": -0.76
+  },
+  {
+    "origin": "DEN",
+    "dest": "IAH",
+    "flights": 25640,
+    "avg_dist_mi": 862.0,
+    "del15_rate": 0.2388,
+    "mean_arr_delay": 9.12
+  },
+  {
+    "origin": "LAS",
+    "dest": "ORD",
+    "flights": 25624,
+    "avg_dist_mi": 1514.0,
+    "del15_rate": 0.1942,
+    "mean_arr_delay": 4.36
+  },
+  {
+    "origin": "ORD",
+    "dest": "LAS",
+    "flights": 25624,
+    "avg_dist_mi": 1514.0,
+    "del15_rate": 0.2285,
+    "mean_arr_delay": 5.92
+  },
+  {
+    "origin": "ORD",
+    "dest": "MCO",
+    "flights": 25438,
+    "avg_dist_mi": 1005.0,
+    "del15_rate": 0.2285,
+    "mean_arr_delay": 7.83
+  },
+  {
+    "origin": "ORD",
+    "dest": "SEA",
+    "flights": 25406,
+    "avg_dist_mi": 1721.0,
+    "del15_rate": 0.1932,
+    "mean_arr_delay": 1.97
+  },
+  {
+    "origin": "SEA",
+    "dest": "ORD",
+    "flights": 25402,
+    "avg_dist_mi": 1721.0,
+    "del15_rate": 0.1695,
+    "mean_arr_delay": 2.21
+  },
+  {
+    "origin": "MCO",
+    "dest": "ORD",
+    "flights": 25372,
+    "avg_dist_mi": 1005.0,
+    "del15_rate": 0.2308,
+    "mean_arr_delay": 9.03
+  },
+  {
+    "origin": "BOS",
+    "dest": "ATL",
+    "flights": 25197,
+    "avg_dist_mi": 946.0,
+    "del15_rate": 0.1676,
+    "mean_arr_delay": 2.15
+  },
+  {
+    "origin": "ATL",
+    "dest": "BOS",
+    "flights": 25195,
+    "avg_dist_mi": 946.0,
+    "del15_rate": 0.1801,
+    "mean_arr_delay": 3.7
+  },
+  {
+    "origin": "SAN",
+    "dest": "DEN",
+    "flights": 25121,
+    "avg_dist_mi": 853.0,
+    "del15_rate": 0.1653,
+    "mean_arr_delay": 0.97
+  },
+  {
+    "origin": "DEN",
+    "dest": "SAN",
+    "flights": 25096,
+    "avg_dist_mi": 853.0,
+    "del15_rate": 0.2129,
+    "mean_arr_delay": 4.39
+  },
+  {
+    "origin": "ORD",
+    "dest": "SFO",
+    "flights": 24778,
+    "avg_dist_mi": 1846.0,
+    "del15_rate": 0.2325,
+    "mean_arr_delay": 6.39
+  },
+  {
+    "origin": "SFO",
+    "dest": "ORD",
+    "flights": 24745,
+    "avg_dist_mi": 1846.0,
+    "del15_rate": 0.1743,
+    "mean_arr_delay": 2.11
+  },
+  {
+    "origin": "CLT",
+    "dest": "MCO",
+    "flights": 24710,
+    "avg_dist_mi": 468.0,
+    "del15_rate": 0.2432,
+    "mean_arr_delay": 10.64
+  },
+  {
+    "origin": "MCO",
+    "dest": "CLT",
+    "flights": 24709,
+    "avg_dist_mi": 468.0,
+    "del15_rate": 0.2046,
+    "mean_arr_delay": 8.9
+  },
+  {
+    "origin": "EWR",
+    "dest": "LAX",
+    "flights": 24660,
+    "avg_dist_mi": 2454.0,
+    "del15_rate": 0.2465,
+    "mean_arr_delay": 7.87
+  },
+  {
+    "origin": "LAX",
+    "dest": "EWR",
+    "flights": 24659,
+    "avg_dist_mi": 2454.0,
+    "del15_rate": 0.2128,
+    "mean_arr_delay": 3.43
+  },
+  {
+    "origin": "LAS",
+    "dest": "ATL",
+    "flights": 24548,
+    "avg_dist_mi": 1747.0,
+    "del15_rate": 0.1812,
+    "mean_arr_delay": 4.69
+  },
+  {
+    "origin": "IAH",
+    "dest": "LAX",
+    "flights": 24538,
+    "avg_dist_mi": 1379.0,
+    "del15_rate": 0.176,
+    "mean_arr_delay": 4.08
+  },
+  {
+    "origin": "LAX",
+    "dest": "IAH",
+    "flights": 24534,
+    "avg_dist_mi": 1379.0,
+    "del15_rate": 0.1369,
+    "mean_arr_delay": 0.6
+  },
+  {
+    "origin": "ATL",
+    "dest": "IAH",
+    "flights": 24489,
+    "avg_dist_mi": 689.0,
+    "del15_rate": 0.197,
+    "mean_arr_delay": 5.81
+  },
+  {
+    "origin": "IAH",
+    "dest": "ATL",
+    "flights": 24486,
+    "avg_dist_mi": 689.0,
+    "del15_rate": 0.1878,
+    "mean_arr_delay": 5.8
+  },
+  {
+    "origin": "ATL",
+    "dest": "LAS",
+    "flights": 24476,
+    "avg_dist_mi": 1747.0,
+    "del15_rate": 0.2121,
+    "mean_arr_delay": 5.39
+  },
+  {
+    "origin": "SMF",
+    "dest": "LAX",
+    "flights": 24443,
+    "avg_dist_mi": 373.0,
+    "del15_rate": 0.1264,
+    "mean_arr_delay": -0.66
+  },
+  {
+    "origin": "ORD",
+    "dest": "BNA",
+    "flights": 24432,
+    "avg_dist_mi": 409.0,
+    "del15_rate": 0.2067,
+    "mean_arr_delay": 6.17
+  },
+  {
+    "origin": "IAH",
+    "dest": "ORD",
+    "flights": 24432,
+    "avg_dist_mi": 925.0,
+    "del15_rate": 0.1913,
+    "mean_arr_delay": 5.57
+  },
+  {
+    "origin": "LAX",
+    "dest": "SMF",
+    "flights": 24430,
+    "avg_dist_mi": 373.0,
+    "del15_rate": 0.1381,
+    "mean_arr_delay": -0.22
+  },
+  {
+    "origin": "SJC",
+    "dest": "SEA",
+    "flights": 24381,
+    "avg_dist_mi": 696.0,
+    "del15_rate": 0.1497,
+    "mean_arr_delay": -0.98
+  },
+  {
+    "origin": "SEA",
+    "dest": "SJC",
+    "flights": 24375,
+    "avg_dist_mi": 696.0,
+    "del15_rate": 0.1466,
+    "mean_arr_delay": 0.06
+  },
+  {
+    "origin": "ORD",
+    "dest": "IAH",
+    "flights": 24375,
+    "avg_dist_mi": 925.0,
+    "del15_rate": 0.196,
+    "mean_arr_delay": 3.28
+  },
+  {
+    "origin": "BNA",
+    "dest": "ORD",
+    "flights": 24349,
+    "avg_dist_mi": 409.0,
+    "del15_rate": 0.1991,
+    "mean_arr_delay": 7.79
+  },
+  {
+    "origin": "DAL",
+    "dest": "HOU",
+    "flights": 24025,
+    "avg_dist_mi": 239.0,
+    "del15_rate": 0.1906,
+    "mean_arr_delay": 2.64
+  },
+  {
+    "origin": "HOU",
+    "dest": "DAL",
+    "flights": 23996,
+    "avg_dist_mi": 239.0,
+    "del15_rate": 0.1844,
+    "mean_arr_delay": 3.32
+  },
+  {
+    "origin": "OAK",
+    "dest": "LAS",
+    "flights": 23855,
+    "avg_dist_mi": 407.0,
+    "del15_rate": 0.2066,
+    "mean_arr_delay": 7.07
+  },
+  {
+    "origin": "LAS",
+    "dest": "OAK",
+    "flights": 23759,
+    "avg_dist_mi": 407.0,
+    "del15_rate": 0.2353,
+    "mean_arr_delay": 8.05
+  },
+  {
+    "origin": "DFW",
+    "dest": "MCO",
+    "flights": 23740,
+    "avg_dist_mi": 985.0,
+    "del15_rate": 0.2801,
+    "mean_arr_delay": 14.19
+  },
+  {
+    "origin": "MCO",
+    "dest": "DFW",
+    "flights": 23710,
+    "avg_dist_mi": 985.0,
+    "del15_rate": 0.2321,
+    "mean_arr_delay": 11.05
+  },
+  {
+    "origin": "MSY",
+    "dest": "ATL",
+    "flights": 23571,
+    "avg_dist_mi": 425.0,
+    "del15_rate": 0.1374,
+    "mean_arr_delay": 0.87
+  },
+  {
+    "origin": "ATL",
+    "dest": "RDU",
+    "flights": 23549,
+    "avg_dist_mi": 356.0,
+    "del15_rate": 0.153,
+    "mean_arr_delay": 1.84
+  },
+  {
+    "origin": "ATL",
+    "dest": "MSY",
+    "flights": 23544,
+    "avg_dist_mi": 425.0,
+    "del15_rate": 0.1681,
+    "mean_arr_delay": 3.75
+  },
+  {
+    "origin": "RDU",
+    "dest": "ATL",
+    "flights": 23523,
+    "avg_dist_mi": 356.0,
+    "del15_rate": 0.1204,
+    "mean_arr_delay": -0.65
+  },
+  {
+    "origin": "PHX",
+    "dest": "DFW",
+    "flights": 23250,
+    "avg_dist_mi": 868.0,
+    "del15_rate": 0.1714,
+    "mean_arr_delay": 5.37
+  },
+  {
+    "origin": "DFW",
+    "dest": "PHX",
+    "flights": 23239,
+    "avg_dist_mi": 868.0,
+    "del15_rate": 0.2524,
+    "mean_arr_delay": 12.34
+  },
+  {
+    "origin": "SEA",
+    "dest": "SAN",
+    "flights": 23208,
+    "avg_dist_mi": 1050.0,
+    "del15_rate": 0.1572,
+    "mean_arr_delay": -0.23
+  },
+  {
+    "origin": "SAN",
+    "dest": "SEA",
+    "flights": 23207,
+    "avg_dist_mi": 1050.0,
+    "del15_rate": 0.1426,
+    "mean_arr_delay": -1.09
+  },
+  {
+    "origin": "LAX",
+    "dest": "PDX",
+    "flights": 23184,
+    "avg_dist_mi": 834.0,
+    "del15_rate": 0.1428,
+    "mean_arr_delay": 0.33
+  },
+  {
+    "origin": "BOS",
+    "dest": "MCO",
+    "flights": 23113,
+    "avg_dist_mi": 1121.0,
+    "del15_rate": 0.2677,
+    "mean_arr_delay": 11.24
+  },
+  {
+    "origin": "MCO",
+    "dest": "BOS",
+    "flights": 23106,
+    "avg_dist_mi": 1121.0,
+    "del15_rate": 0.2599,
+    "mean_arr_delay": 13.15
+  },
+  {
+    "origin": "JAX",
+    "dest": "ATL",
+    "flights": 23033,
+    "avg_dist_mi": 270.0,
+    "del15_rate": 0.1056,
+    "mean_arr_delay": -2.06
+  },
+  {
+    "origin": "ATL",
+    "dest": "JAX",
+    "flights": 22998,
+    "avg_dist_mi": 270.0,
+    "del15_rate": 0.1701,
+    "mean_arr_delay": 3.94
+  },
+  {
+    "origin": "PDX",
+    "dest": "LAX",
+    "flights": 22957,
+    "avg_dist_mi": 834.0,
+    "del15_rate": 0.1321,
+    "mean_arr_delay": 0.61
+  },
+  {
+    "origin": "JFK",
+    "dest": "MCO",
+    "flights": 22731,
+    "avg_dist_mi": 944.0,
+    "del15_rate": 0.2714,
+    "mean_arr_delay": 11.39
+  },
+  {
+    "origin": "MCO",
+    "dest": "JFK",
+    "flights": 22706,
+    "avg_dist_mi": 944.0,
+    "del15_rate": 0.2772,
+    "mean_arr_delay": 16.71
+  },
+  {
+    "origin": "ORD",
+    "dest": "CLT",
+    "flights": 22700,
+    "avg_dist_mi": 599.0,
+    "del15_rate": 0.1886,
+    "mean_arr_delay": 4.81
+  },
+  {
+    "origin": "FLL",
+    "dest": "LGA",
+    "flights": 22682,
+    "avg_dist_mi": 1076.0,
+    "del15_rate": 0.2559,
+    "mean_arr_delay": 9.68
+  },
+  {
+    "origin": "SMF",
+    "dest": "LAS",
+    "flights": 22675,
+    "avg_dist_mi": 397.0,
+    "del15_rate": 0.1969,
+    "mean_arr_delay": 5.88
+  },
+  {
+    "origin": "LGA",
+    "dest": "FLL",
+    "flights": 22664,
+    "avg_dist_mi": 1076.0,
+    "del15_rate": 0.268,
+    "mean_arr_delay": 10.1
+  },
+  {
+    "origin": "CLT",
+    "dest": "ORD",
+    "flights": 22633,
+    "avg_dist_mi": 599.0,
+    "del15_rate": 0.1972,
+    "mean_arr_delay": 3.97
+  },
+  {
+    "origin": "LAS",
+    "dest": "SMF",
+    "flights": 22504,
+    "avg_dist_mi": 397.0,
+    "del15_rate": 0.2183,
+    "mean_arr_delay": 5.94
+  },
+  {
+    "origin": "PHX",
+    "dest": "SFO",
+    "flights": 22483,
+    "avg_dist_mi": 651.0,
+    "del15_rate": 0.2327,
+    "mean_arr_delay": 8.26
+  },
+  {
+    "origin": "BOS",
+    "dest": "CLT",
+    "flights": 22442,
+    "avg_dist_mi": 728.0,
+    "del15_rate": 0.154,
+    "mean_arr_delay": -0.57
+  },
+  {
+    "origin": "CLT",
+    "dest": "BOS",
+    "flights": 22416,
+    "avg_dist_mi": 728.0,
+    "del15_rate": 0.2081,
+    "mean_arr_delay": 5.59
+  },
+  {
+    "origin": "SFO",
+    "dest": "PHX",
+    "flights": 22414,
+    "avg_dist_mi": 651.0,
+    "del15_rate": 0.1751,
+    "mean_arr_delay": 3.45
+  },
+  {
+    "origin": "BOS",
+    "dest": "LAX",
+    "flights": 22272,
+    "avg_dist_mi": 2611.0,
+    "del15_rate": 0.1985,
+    "mean_arr_delay": 1.55
+  },
+  {
+    "origin": "AUS",
+    "dest": "DFW",
+    "flights": 22272,
+    "avg_dist_mi": 190.0,
+    "del15_rate": 0.2077,
+    "mean_arr_delay": 14.56
+  },
+  {
+    "origin": "DFW",
+    "dest": "AUS",
+    "flights": 22264,
+    "avg_dist_mi": 190.0,
+    "del15_rate": 0.2576,
+    "mean_arr_delay": 12.42
+  },
+  {
+    "origin": "LAX",
+    "dest": "BOS",
+    "flights": 22223,
+    "avg_dist_mi": 2611.0,
+    "del15_rate": 0.1726,
+    "mean_arr_delay": -0.19
+  },
+  {
+    "origin": "LGA",
+    "dest": "MCO",
+    "flights": 22133,
+    "avg_dist_mi": 950.0,
+    "del15_rate": 0.2511,
+    "mean_arr_delay": 8.19
+  },
+  {
+    "origin": "MCO",
+    "dest": "LGA",
+    "flights": 22101,
+    "avg_dist_mi": 950.0,
+    "del15_rate": 0.264,
+    "mean_arr_delay": 11.94
+  },
+  {
+    "origin": "SEA",
+    "dest": "BOI",
+    "flights": 22085,
+    "avg_dist_mi": 399.0,
+    "del15_rate": 0.1308,
+    "mean_arr_delay": 0.09
+  },
+  {
+    "origin": "BNA",
+    "dest": "LGA",
+    "flights": 22047,
+    "avg_dist_mi": 764.0,
+    "del15_rate": 0.202,
+    "mean_arr_delay": 6.51
+  },
+  {
+    "origin": "DEN",
+    "dest": "AUS",
+    "flights": 22042,
+    "avg_dist_mi": 775.0,
+    "del15_rate": 0.2135,
+    "mean_arr_delay": 5.66
+  },
+  {
+    "origin": "LGA",
+    "dest": "BNA",
+    "flights": 22040,
+    "avg_dist_mi": 764.0,
+    "del15_rate": 0.1907,
+    "mean_arr_delay": 0.83
+  },
+  {
+    "origin": "AUS",
+    "dest": "DEN",
+    "flights": 21966,
+    "avg_dist_mi": 775.0,
+    "del15_rate": 0.179,
+    "mean_arr_delay": 3.66
+  },
+  {
+    "origin": "ORD",
+    "dest": "PHL",
+    "flights": 21952,
+    "avg_dist_mi": 678.0,
+    "del15_rate": 0.2094,
+    "mean_arr_delay": 9.17
+  },
+  {
+    "origin": "PHL",
+    "dest": "ORD",
+    "flights": 21927,
+    "avg_dist_mi": 678.0,
+    "del15_rate": 0.1552,
+    "mean_arr_delay": 0.44
+  },
+  {
+    "origin": "BOS",
+    "dest": "EWR",
+    "flights": 21856,
+    "avg_dist_mi": 200.0,
+    "del15_rate": 0.231,
+    "mean_arr_delay": 7.71
+  },
+  {
+    "origin": "EWR",
+    "dest": "BOS",
+    "flights": 21839,
+    "avg_dist_mi": 200.0,
+    "del15_rate": 0.2454,
+    "mean_arr_delay": 10.45
+  },
+  {
+    "origin": "MIA",
+    "dest": "EWR",
+    "flights": 21791,
+    "avg_dist_mi": 1085.0,
+    "del15_rate": 0.2739,
+    "mean_arr_delay": 14.13
+  },
+  {
+    "origin": "EWR",
+    "dest": "MIA",
+    "flights": 21788,
+    "avg_dist_mi": 1085.0,
+    "del15_rate": 0.264,
+    "mean_arr_delay": 10.2
+  },
+  {
+    "origin": "DEN",
+    "dest": "LGA",
+    "flights": 21775,
+    "avg_dist_mi": 1620.0,
+    "del15_rate": 0.2623,
+    "mean_arr_delay": 9.43
+  },
+  {
+    "origin": "LGA",
+    "dest": "DEN",
+    "flights": 21766,
+    "avg_dist_mi": 1620.0,
+    "del15_rate": 0.1905,
+    "mean_arr_delay": 0.48
+  },
+  {
+    "origin": "BOI",
+    "dest": "SEA",
+    "flights": 21749,
+    "avg_dist_mi": 399.0,
+    "del15_rate": 0.1267,
+    "mean_arr_delay": -1.64
+  },
+  {
+    "origin": "SEA",
+    "dest": "SMF",
+    "flights": 21742,
+    "avg_dist_mi": 605.0,
+    "del15_rate": 0.1705,
+    "mean_arr_delay": 2.51
+  },
+  {
+    "origin": "SMF",
+    "dest": "SEA",
+    "flights": 21599,
+    "avg_dist_mi": 605.0,
+    "del15_rate": 0.1502,
+    "mean_arr_delay": -0.55
+  },
+  {
+    "origin": "DEN",
+    "dest": "MCO",
+    "flights": 21546,
+    "avg_dist_mi": 1546.0,
+    "del15_rate": 0.2528,
+    "mean_arr_delay": 8.84
+  },
+  {
+    "origin": "OAK",
+    "dest": "LAX",
+    "flights": 21369,
+    "avg_dist_mi": 337.0,
+    "del15_rate": 0.1483,
+    "mean_arr_delay": -0.58
+  },
+  {
+    "origin": "EWR",
+    "dest": "SFO",
+    "flights": 21346,
+    "avg_dist_mi": 2565.0,
+    "del15_rate": 0.2582,
+    "mean_arr_delay": 8.8
+  },
+  {
+    "origin": "SFO",
+    "dest": "EWR",
+    "flights": 21329,
+    "avg_dist_mi": 2565.0,
+    "del15_rate": 0.2387,
+    "mean_arr_delay": 6.18
+  },
+  {
+    "origin": "MCO",
+    "dest": "DEN",
+    "flights": 21320,
+    "avg_dist_mi": 1546.0,
+    "del15_rate": 0.225,
+    "mean_arr_delay": 6.82
+  },
+  {
+    "origin": "LAX",
+    "dest": "OAK",
+    "flights": 21315,
+    "avg_dist_mi": 337.0,
+    "del15_rate": 0.1589,
+    "mean_arr_delay": 0.8
+  },
+  {
+    "origin": "MIA",
+    "dest": "ORD",
+    "flights": 21302,
+    "avg_dist_mi": 1197.0,
+    "del15_rate": 0.2107,
+    "mean_arr_delay": 5.87
+  },
+  {
+    "origin": "ORD",
+    "dest": "MIA",
+    "flights": 21292,
+    "avg_dist_mi": 1197.0,
+    "del15_rate": 0.2219,
+    "mean_arr_delay": 7.21
+  },
+  {
+    "origin": "BNA",
+    "dest": "ATL",
+    "flights": 21267,
+    "avg_dist_mi": 214.0,
+    "del15_rate": 0.1153,
+    "mean_arr_delay": -1.59
+  },
+  {
+    "origin": "ATL",
+    "dest": "BNA",
+    "flights": 21256,
+    "avg_dist_mi": 214.0,
+    "del15_rate": 0.1341,
+    "mean_arr_delay": 1.26
+  },
+  {
+    "origin": "SNA",
+    "dest": "PHX",
+    "flights": 21121,
+    "avg_dist_mi": 338.0,
+    "del15_rate": 0.1643,
+    "mean_arr_delay": 3.88
+  },
+  {
+    "origin": "PHX",
+    "dest": "SNA",
+    "flights": 21115,
+    "avg_dist_mi": 338.0,
+    "del15_rate": 0.163,
+    "mean_arr_delay": 2.28
+  },
+  {
+    "origin": "LAX",
+    "dest": "AUS",
+    "flights": 21021,
+    "avg_dist_mi": 1242.0,
+    "del15_rate": 0.1786,
+    "mean_arr_delay": 4.35
+  },
+  {
+    "origin": "AUS",
+    "dest": "LAX",
+    "flights": 21020,
+    "avg_dist_mi": 1242.0,
+    "del15_rate": 0.1824,
+    "mean_arr_delay": 5.54
+  },
+  {
+    "origin": "DFW",
+    "dest": "MIA",
+    "flights": 20927,
+    "avg_dist_mi": 1121.0,
+    "del15_rate": 0.2639,
+    "mean_arr_delay": 12.17
+  },
+  {
+    "origin": "MIA",
+    "dest": "DFW",
+    "flights": 20888,
+    "avg_dist_mi": 1121.0,
+    "del15_rate": 0.2546,
+    "mean_arr_delay": 13.33
+  },
+  {
+    "origin": "FLL",
+    "dest": "JFK",
+    "flights": 20820,
+    "avg_dist_mi": 1069.0,
+    "del15_rate": 0.2726,
+    "mean_arr_delay": 15.3
+  },
+  {
+    "origin": "JFK",
+    "dest": "FLL",
+    "flights": 20818,
+    "avg_dist_mi": 1069.0,
+    "del15_rate": 0.266,
+    "mean_arr_delay": 10.16
+  },
+  {
+    "origin": "CLT",
+    "dest": "EWR",
+    "flights": 20698,
+    "avg_dist_mi": 529.0,
+    "del15_rate": 0.2552,
+    "mean_arr_delay": 10.81
+  },
+  {
+    "origin": "EWR",
+    "dest": "CLT",
+    "flights": 20655,
+    "avg_dist_mi": 529.0,
+    "del15_rate": 0.1951,
+    "mean_arr_delay": 5.09
+  },
+  {
+    "origin": "ATL",
+    "dest": "MSP",
+    "flights": 20576,
+    "avg_dist_mi": 907.0,
+    "del15_rate": 0.1395,
+    "mean_arr_delay": 0.34
+  },
+  {
+    "origin": "BWI",
+    "dest": "FLL",
+    "flights": 20573,
+    "avg_dist_mi": 925.0,
+    "del15_rate": 0.2279,
+    "mean_arr_delay": 5.74
+  }
+]

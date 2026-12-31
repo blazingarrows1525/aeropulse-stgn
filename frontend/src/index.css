@@ -1,0 +1,282 @@
+@import "tailwindcss";
+@import "maplibre-gl/dist/maplibre-gl.css";
+
+:root,
+[data-theme="day"] {
+  --canvas: #e9edf1;
+  --canvas-deep: #d7dfe7;
+  --surface: #f7f9fb;
+  --surface-elev: #ffffff;
+  --surface-sunk: #dce3ea;
+  --ink: #111922;
+  --ink-soft: #31404f;
+  --ink-muted: #556575;
+  --rule: rgba(17, 25, 34, 0.12);
+  --rule-strong: rgba(17, 25, 34, 0.24);
+  --signal: #d9481e;
+  --signal-dark: #a63211;
+  --cobalt: #1b4d7a;
+  --cobalt-dark: #113454;
+  --ochre: #b87d14;
+  --sage: #1f6e52;
+  --slab-shadow: 0 2px 0 rgba(17, 25, 34, 0.08), 0 14px 32px rgba(17, 25, 34, 0.09);
+  --slab-shadow-hover: 0 6px 0 rgba(17, 25, 34, 0.10), 0 24px 48px rgba(17, 25, 34, 0.14);
+  --key-lip: rgba(17, 25, 34, 0.20);
+  --glass-hud: rgba(247, 249, 251, 0.86);
+  --font-display: 'Archivo', system-ui, sans-serif;
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+[data-theme="night"] {
+  --canvas: #15181c;
+  --canvas-deep: #0e1013;
+  --surface: #1e2329;
+  --surface-elev: #262c34;
+  --surface-sunk: #111417;
+  --ink: #eef1f4;
+  --ink-soft: #c7cfd7;
+  --ink-muted: #8b96a3;
+  --rule: rgba(238, 241, 244, 0.11);
+  --rule-strong: rgba(238, 241, 244, 0.24);
+  --signal: #f05a2b;
+  --signal-dark: #b33813;
+  --cobalt: #6fa3cf;
+  --cobalt-dark: #3f6f97;
+  --ochre: #dca030;
+  --sage: #43a37b;
+  --slab-shadow: 0 2px 0 rgba(0, 0, 0, 0.55), 0 18px 36px rgba(0, 0, 0, 0.40);
+  --slab-shadow-hover: 0 6px 0 rgba(0, 0, 0, 0.65), 0 28px 54px rgba(0, 0, 0, 0.52);
+  --key-lip: rgba(0, 0, 0, 0.65);
+  --glass-hud: rgba(30, 35, 41, 0.86);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html, body, #root {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+  background-color: var(--canvas);
+  background-image:
+    radial-gradient(circle at 18% 8%, rgba(255, 255, 255, 0.35), transparent 46%),
+    radial-gradient(circle at 86% 92%, rgba(27, 77, 122, 0.08), transparent 42%);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 280ms ease, color 280ms ease;
+}
+
+[data-theme="night"] body,
+[data-theme="night"] #root {
+  background-image:
+    radial-gradient(circle at 20% 5%, rgba(255, 255, 255, 0.03), transparent 45%),
+    radial-gradient(circle at 84% 88%, rgba(240, 90, 43, 0.06), transparent 40%);
+}
+
+.font-display { font-family: var(--font-display); }
+.font-mono-num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+
+/* Architectural fine drafting paper grain */
+.studio-drafting-bg {
+  background-image:
+    linear-gradient(var(--rule) 1px, transparent 1px),
+    linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 64px 64px;
+  background-position: -1px -1px;
+}
+
+@layer components {
+/* Machined panel HUD */
+.aero-hud {
+  background: var(--glass-hud);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--rule);
+  box-shadow: var(--slab-shadow);
+}
+
+/* Physical 3D Tactile Surface Slab */
+.tactile-slab {
+  position: relative;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: 18px;
+  box-shadow: var(--slab-shadow);
+  transition: box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease;
+  transform-style: preserve-3d;
+  overflow: hidden;
+}
+
+.tactile-slab::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border-top: 1px solid rgba(255, 255, 255, 0.55);
+  pointer-events: none;
+}
+
+[data-theme="night"] .tactile-slab::after {
+  border-top-color: rgba(255, 255, 255, 0.09);
+}
+
+/* Registration crosshair accents on primary instrument slabs */
+.chart-corners {
+  position: relative;
+}
+.chart-corners::before {
+  content: "+";
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--ink-muted);
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+/* Physical Cockpit Keycap / Switch Button */
+.tactile-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  overflow: hidden;
+  border-radius: 12px;
+  border: 1px solid var(--rule-strong);
+  background: linear-gradient(180deg, var(--surface-elev) 0%, var(--surface) 100%);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-weight: 600;
+  box-shadow: 0 3px 0 var(--key-lip), 0 6px 14px rgba(17, 25, 34, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transform: translateY(0);
+  transition:
+    transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    background 180ms ease,
+    border-color 180ms ease;
+  cursor: pointer;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+[data-theme="night"] .tactile-btn {
+  box-shadow: 0 3px 0 var(--key-lip), 0 8px 18px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.tactile-btn:hover {
+  transform: translateY(-1.5px);
+  border-color: var(--ink);
+  box-shadow: 0 4.5px 0 var(--key-lip), 0 12px 22px rgba(17, 25, 34, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.tactile-btn:active {
+  transform: translateY(2.5px) scale(0.985);
+  box-shadow: 0 0.5px 0 var(--key-lip), 0 2px 6px rgba(17, 25, 34, 0.10);
+}
+
+.tactile-btn:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+}
+
+.tactile-btn-primary {
+  background: linear-gradient(180deg, #e75c31 0%, var(--signal) 100%);
+  border-color: var(--signal-dark);
+  color: #ffffff;
+  box-shadow: 0 3px 0 var(--signal-dark), 0 10px 22px rgba(217, 72, 30, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+.tactile-btn-primary:hover {
+  border-color: var(--signal-dark);
+  box-shadow: 0 4.5px 0 var(--signal-dark), 0 14px 28px rgba(217, 72, 30, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+.tactile-btn-primary:active {
+  box-shadow: 0 0.5px 0 var(--signal-dark), 0 3px 8px rgba(217, 72, 30, 0.25);
+}
+
+.tactile-btn-active {
+  background: linear-gradient(180deg, var(--cobalt) 0%, var(--cobalt-dark) 100%);
+  border-color: var(--cobalt-dark);
+  color: #f8fafc;
+  box-shadow: 0 3px 0 rgba(10, 28, 46, 0.55), 0 10px 20px rgba(27, 77, 122, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+}
+
+/* Expanding touch/click ripple ring */
+@keyframes touch-ripple {
+  0% { transform: translate(-50%, -50%) scale(0); opacity: 0.42; }
+  100% { transform: translate(-50%, -50%) scale(4.2); opacity: 0; }
+}
+.ripple-ring {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--signal) 0%, rgba(217, 72, 30, 0) 70%);
+  animation: touch-ripple 620ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Subtle live beacon dot */
+@keyframes live-beat {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.35); opacity: 0.55; }
+}
+.live-beacon {
+  animation: live-beat 1.8s ease-in-out infinite;
+}
+
+}
+
+/* Range inputs styled as machined sliders */
+input[type="range"].aero-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--surface-sunk);
+  border: 1px solid var(--rule);
+  outline: none;
+}
+input[type="range"].aero-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  background: var(--signal);
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 6px rgba(17, 25, 34, 0.35);
+  cursor: pointer;
+  transition: transform 120ms ease;
+}
+input[type="range"].aero-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.14);
+}
+input[type="range"].aero-slider::-webkit-slider-thumb:active {
+  transform: scale(0.95);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 7px; height: 7px; }
+::-webkit-scrollbar-track { background: var(--canvas-deep); }
+::-webkit-scrollbar-thumb { background: var(--rule-strong); border-radius: 999px; }
+::-webkit-scrollbar-thumb:hover { background: var(--ink-muted); }
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .tactile-btn, .tactile-slab, .ripple-ring, .live-beacon {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Three.js canvas wrapper touch handling */
+.stage-3d canvas {
+  touch-action: none;
+  outline: none;
+}
