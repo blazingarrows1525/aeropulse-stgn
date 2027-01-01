@@ -1,0 +1,56 @@
+{
+  "tabular": {
+    "tabm_iclr25": {
+      "roc_auc": 0.85699,
+      "pr_auc": 0.73797,
+      "log_loss": 0.35222,
+      "brier": 0.10593,
+      "ece": 0.01057,
+      "f1_opt": 0.6587,
+      "opt_threshold": 0.325,
+      "precision_opt": 0.7103,
+      "recall_opt": 0.6141,
+      "f1_at_05": 0.6275,
+      "num_params": 820680,
+      "train_sec": 232.2,
+      "family": "Deep Learning (TabM ICLR 2025)"
+    },
+    "dcnv2": {
+      "roc_auc": 0.85291,
+      "pr_auc": 0.72906,
+      "log_loss": 0.35697,
+      "brier": 0.10761,
+      "ece": 0.00385,
+      "f1_opt": 0.6527,
+      "opt_threshold": 0.325,
+      "precision_opt": 0.6778,
+      "recall_opt": 0.6295,
+      "f1_at_05": 0.6295,
+      "num_params": 346858,
+      "train_sec": 96.8,
+      "family": "Deep Learning (DCNv2)"
+    }
+  },
+  "st_gatv2": {
+    "architecture": "ST-GATv2 (Multi-Head Dynamic Graph Attention v2)",
+    "num_params": 29622,
+    "train_sec": 61.1,
+    "test_2025": {
+      "h+1h": {
+        "del15_rate_mae": 0.1286,
+        "del15_rate_r2": 0.3113,
+        "delay_min_mae": 11.76
+      },
+      "h+3h": {
+        "del15_rate_mae": 0.1398,
+        "del15_rate_r2": 0.2151,
+        "delay_min_mae": 12.67
+      },
+      "h+6h": {
+        "del15_rate_mae": 0.1493,
+        "del15_rate_r2": 0.1406,
+        "delay_min_mae": 13.46
+      }
+    }
+  }
+}

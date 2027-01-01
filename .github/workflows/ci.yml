@@ -18,7 +18,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
-      MODELS_URL: https://github.com/blazingarrows1525/aeropulse-stgn/releases/download/v3.0-models/aeropulse-serve-models.tar.gz
+      MODELS_URL: https://github.com/blazingarrows1525/aeropulse-stgn/releases/download/v4.0-models/aeropulse-serve-models.tar.gz
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7

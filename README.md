@@ -9,13 +9,13 @@
 
 <img src="docs/assets/storm.webp" alt="A thunderstorm arriving at the gate while the split-flap board turns from 86 percent to 96 percent chance of delay" width="100%">
 
-Pick a flight and the aircraft at the gate sits in the conditions used for its forecast: live airport weather, or a storm you switch on. Every change asks the model again. If the server cannot answer, the board goes blank and says so. Nothing on the page is estimated in the browser.
+Pick a flight and the aircraft at the gate sits in the conditions used for its forecast: live airport weather, or a storm you switch on. Every change asks the model again — including live **24-hour departure window** scoring (`POST /api/predict/day_curve`), **12-carrier ranking** (`POST /api/predict/compare_carriers`), **dual origin/dest METAR gate weather**, a **5-quantile arrival delay fan (`q10..q90`)**, **live `FN`/`FP` cost levers**, and copy/`.md` brief export. If the server cannot answer, the board goes blank and says so. Nothing on the page is estimated in the browser.
 
 ## See delay move
 
 <img src="docs/assets/network.jpg" alt="Relief map of the United States on 16 February 2025, with tall red pins over the northeast and Florida" width="100%">
 
-Replay three real storm days from 2025 hour by hour, or hold departures at a hub and watch a graph neural network estimate what reaches the rest of the country. Pin height and colour are the delay; the ring at the base is the flight category.
+Replay three real storm days from 2025 hour by hour, hold departures at a hub to watch Graph WaveNet ripples propagate, or switch to **Live weather** for real-time NOAA METARs across 40 US hubs with optional **OpenSky ADS-B aircraft** and **learned `A_adp` corridors**. Tap any pin for its airport dossier and jump straight to Forecast.
 
 ## How good is it?
 
@@ -23,15 +23,20 @@ Replay three real storm days from 2025 hour by hour, or hold departures at a hub
 
 The runway is the scale. Everything was trained on flights up to June 2024 and scored once on 450,000 flights from January to July 2025.
 
-| Model | Trained on | ROC-AUC | ROC-AUC, inbound landed |
-| :--- | ---: | ---: | ---: |
-| **Full research stack** | up to 12M | **0.867** | **0.826** |
-| XGBoost, deep trees | 12M | 0.866 | 0.824 |
-| ResNet-PLR neural network | 12M | 0.865 | 0.823 |
-| XGBoost, smaller sample | 1.6M | 0.861 | 0.818 |
-| **Live forecast on the site** | 12M | 0.849 | 0.801 |
-| Two hours before departure | 12M | 0.700 | 0.684 |
-| Original 2015 notebook, corrected | 0.3M | 0.587 | |
+| Model | Trained on | ROC-AUC | PR-AUC | ROC-AUC, inbound landed |
+| :--- | ---: | ---: | ---: | ---: |
+| **GPU Zoo Stack v5** *(5 active 12M models: 55% GBDT / 46% DL)* | 12M | **0.868** | **0.756** | **0.826** |
+| Full research stack v4 | 12M | 0.867 | 0.755 | 0.826 |
+| XGBoost lossguide (`max_leaves=511`, `max_bin=512`) | 12M | 0.866 | 0.754 | 0.825 |
+| XGBoost deep trees (`depth=11`) | 12M | 0.866 | 0.754 | 0.824 |
+| DCNv2-MoE PLR (`3.79M` params, 4 experts) | 12M | 0.865 | 0.753 | 0.823 |
+| ResNet-PLR Multi-Task (`5.17M` params) | 12M | 0.865 | 0.753 | 0.823 |
+| FT-Transformer (`d_token=128`, 8 heads, 4 layers) | 12M | 0.864 | 0.751 | 0.822 |
+| CatBoost GPU (`depth=8`, oblivious trees, ECE `0.0044`) | 4.8M | 0.864 | 0.750 | 0.821 |
+| TabM ICLR 2025 (`k=32` BatchEnsemble) | 12M | 0.861 | 0.746 | 0.818 |
+| **Live forecast on the site** (`serve_xgb_deep`, `depth=10`) | 12M | **0.850** | **0.728** | **0.803** |
+| Two hours before departure (leak-free) | 12M | 0.700 | 0.419 | 0.684 |
+| Original 2015 notebook, corrected | 0.3M | 0.587 | 0.218 | |
 
 **Read the last column.** On 7% of flights the inbound aircraft has not landed by departure time, and 88% of those run late. They are easy calls that flatter any overall score, so the harder number is shown beside it.
 
@@ -50,7 +55,7 @@ Each of these now has a test in [`tests/`](tests).
 
 <img src="docs/assets/dispatch.jpg" alt="The dispatch assistant answering a question about a storm in Atlanta, with the steps it took" width="100%">
 
-A LangGraph agent reads the question and visits only the tools it needs: weather, forecast, ripple or evidence. No language model writes the answer, so every figure comes from a model, a weather report or a saved evaluation.
+A LangGraph agent reads the question and visits only the tools it needs: weather, forecast, **24h window (`best_hour`)**, **airline ranking (`compare`)**, ripple, **2026 drift & Europe (`drift`)**, or evidence — with multi-turn history, cross-view jump buttons, and `.md` export. No language model writes the answer, so every figure comes from a model, a weather report, or a saved evaluation.
 
 ## The code, as an enroute chart
 
@@ -64,9 +69,9 @@ Mapped with Graphify and drawn by [`scripts/draw_code_chart.py`](scripts/draw_co
 | :--- | :--- | ---: | :--- |
 | US flights joined to hourly weather | 2019 to Jul 2025 | 42,839,977 | Training, validation, test, airport graph |
 | NOAA hourly airport weather | 2019 to 2025 | 22,285,324 | Weather features |
-| US flights | Aug 2025 to May 2026 | 5,804,311 | Held for drift checks |
+| US flights (`rwcitek/bts`) | Aug 2025 to May 2026 | 5,804,311 | Forward drift probe (`0.646` weighted AUC vs `0.669` Jan–Jul 2025) |
 | US flights | 2018 to 2024 | 45,968,068 | Downloaded, not yet trained on |
-| European flights | 2023 to 2025 | 15,300,770 | Downloaded, not yet trained on |
+| European flights (OpenSky ADS-B) | 2023 to 2025 | 15,300,770 | Enroute excess ≥15m benchmark (`0.719` AUC on 2025, `2.43M → 837k`) |
 | 2015 Kaggle file | 2015 | 5,819,079 | Reproducing the original notebook |
 
 The airport graph, congestion history and lookups use all 42.8 million flights. The largest models train on a 12 million sample of them. The data stays out of this repository; `scripts/01_download_lakehouse.py` and `scripts/02_expand_global_lakehouse.py` fetch it.
@@ -76,7 +81,7 @@ The airport graph, congestion history and lookups use all 42.8 million flights. 
 ```bash
 # API, on :8000
 pip install -r backend/requirements.txt
-mkdir -p models && curl -L https://github.com/blazingarrows1525/aeropulse-stgn/releases/download/v3.0-models/aeropulse-serve-models.tar.gz | tar -xz -C models
+mkdir -p models && curl -L https://github.com/blazingarrows1525/aeropulse-stgn/releases/download/v4.0-models/aeropulse-serve-models.tar.gz | tar -xz -C models
 uvicorn backend.main:app --port 8000
 
 # Site, on :5173

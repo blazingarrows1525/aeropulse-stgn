@@ -89,3 +89,30 @@ def test_agent_reads_the_question():
 def test_agent_visits_only_the_nodes_it_needs():
     r = client.post("/api/agent/dispatch", json={"query": "How far does a 120 min delay at ORD spread?"}).json()
     assert [t["node"] for t in r["trace"]] == ["router", "ripple", "brief"]
+
+@needs_models
+def test_day_curve_scores_all_24_hours():
+    r = client.post("/api/predict/day_curve", json=FLIGHT)
+    assert r.status_code == 200, r.text
+    j = r.json()
+    assert len(j["hours"]) == 24
+    assert j["best_hour"]["prob_delay_15"] <= j["worst_hour"]["prob_delay_15"]
+    assert j["swing_pp"] >= 0.0
+
+
+@needs_models
+def test_compare_carriers_returns_sorted_options():
+    r = client.post("/api/predict/compare_carriers", json=FLIGHT)
+    assert r.status_code == 200, r.text
+    rows = r.json()["carriers"]
+    assert len(rows) >= 8
+    probs = [x["prob_delay_15"] for x in rows]
+    assert probs == sorted(probs)
+
+
+@needs_models
+def test_agent_routes_best_hour_and_compare():
+    r1 = client.post("/api/agent/dispatch", json={"query": "What is the best hour to fly DL ATL to ORD?"}).json()
+    assert "best_hour" in [t["node"] for t in r1["trace"]]
+    r2 = client.post("/api/agent/dispatch", json={"query": "Compare airline risk on DEN to LAX"}).json()
+    assert "compare" in [t["node"] for t in r2["trace"]]

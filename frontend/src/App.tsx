@@ -1,21 +1,20 @@
 import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { loadCore, type Core } from './lib/api'
+import { loadCore, type Core, type LiveAircraft } from './lib/api'
 import { press, setSound, soundOn } from './lib/feedback'
 import { ApronScene, type ApronWeather } from './world/ApronScene'
 import { CruiseScene, type Shot } from './world/CruiseScene'
-import { NetworkScene, type Pins } from './world/NetworkScene'
+import { NetworkScene, type LearnedEdge, type Pins } from './world/NetworkScene'
 import { RunwayScene } from './world/RunwayScene'
 import { Stage, fairSky, skyTarget, stage } from './world/Stage'
 import * as THREE from 'three'
 import { DispatchView } from './views/DispatchView'
 import { EvidenceView, evidenceMarks } from './views/EvidenceView'
-import { ForecastView } from './views/ForecastView'
+import { ForecastView, type ForecastPreset } from './views/ForecastView'
 import { HOME_SHOTS, Home } from './views/Home'
 import { NetworkView } from './views/NetworkView'
 
 export type View = 'home' | 'forecast' | 'network' | 'evidence' | 'dispatch'
 const NAV: [View, string][] = [['forecast', 'Forecast'], ['network', 'Network'], ['evidence', 'Evidence'], ['dispatch', 'Dispatch']]
-// Addresses used by the previous version keep working.
 const OLD: Record<string, View> = { overview: 'home', airspace: 'network', shockwave: 'network', predict: 'forecast', arena: 'evidence', agent: 'dispatch' }
 const read = (): View => { const q = new URLSearchParams(location.search).get('tab') ?? 'home'; return (OLD[q] ?? (['home', ...NAV.map((n) => n[0])].includes(q) ? q : 'home')) as View }
 const DISPATCH_SHOT: Shot[] = [{ at: 0, pos: [-46, 9, 60], look: [-1, 0.5, 0], fov: 33 }, { at: 1, pos: [-46, 9, 60], look: [0, 1, 0], fov: 33 }]
@@ -30,9 +29,13 @@ class Guard extends Component<{ children: ReactNode }, { bad: boolean }> { state
 export default function App() {
   const [view, setView] = useState<View>(read), [core, setCore] = useState<Core | null>(null), [err, setErr] = useState<string | null>(null), [ready, setReady] = useState(false), [sound, setS] = useState(soundOn)
   const [wx, setWx] = useState<ApronWeather>({ hour: 17, rain: 0, snow: 0, wind: 3 }), [pins, setPins] = useState<Pins | null>(null), [picked, setPicked] = useState<{ iata: string; n: number } | null>(null), [focus, setFocus] = useState('stack')
+  const [learnedEdges, setLearnedEdges] = useState<LearnedEdge[]>([]), [liveAc, setLiveAc] = useState<LiveAircraft[]>([])
+  const [fcPreset, setFcPreset] = useState<ForecastPreset | null>(null), [hubFocus, setHubFocus] = useState<{ hub: string; n: number } | null>(null)
   const can3d = useMemo(webgl, []), drag = useRef<{ x: number; y: number; yaw: number; pitch: number; touch: boolean } | null>(null)
   const marks = useMemo(() => (core ? evidenceMarks(core) : []), [core])
   const go = useCallback((v: View) => { if (v === read()) { scrollTo({ top: 0 }); return } history.pushState(null, '', v === 'home' ? '/' : `/?tab=${v}`); setView(v); scrollTo(0, 0) }, [])
+  const openForecast = useCallback((r: { carrier?: string; origin?: string; dest?: string }) => { setFcPreset((p) => ({ ...r, n: (p?.n ?? 0) + 1 })); go('forecast') }, [go])
+  const openNetwork = useCallback((hub: string) => { setHubFocus((p) => ({ hub, n: (p?.n ?? 0) + 1 })); go('network') }, [go])
 
   useEffect(() => { loadCore().then(setCore).catch((e) => setErr(e.message)) }, [])
   useEffect(() => { const on = () => setView(read()); addEventListener('popstate', on); return () => removeEventListener('popstate', on) }, [])
@@ -48,7 +51,7 @@ export default function App() {
 
   useEffect(() => {
     const fit = () => {
-      if ((view as string) === 'home') return // the story drives its own framing
+      if ((view as string) === 'home') return
       const narrow = innerWidth <= 760, box = (q: string) => document.querySelector(q)?.getBoundingClientRect(), l = { forecast: '.gate form', network: '.net .deck', evidence: '.proof .deck' }[view as string]
       stage.left = !narrow && l ? box(l)?.right ?? 0 : 0
       stage.right = view === 'dispatch' && !narrow ? innerWidth - (box('.ops .deck')?.left ?? innerWidth) : view === 'forecast' && !narrow ? innerWidth - (box('.gate .out')?.left ?? innerWidth) : 0
@@ -67,7 +70,7 @@ export default function App() {
       {core && can3d && <Guard><Stage label={LABEL[view]}>
         {(view === 'home' || view === 'dispatch') && <CruiseScene key={view} shots={shots} story={view === 'home'} />}
         {view === 'forecast' && <ApronScene weather={wx} />}
-        {view === 'network' && pins && <NetworkScene airports={core.airports} routes={core.routes} pins={pins} onPick={(iata) => setPicked((p) => ({ iata, n: (p?.n ?? 0) + 1 }))} />}
+        {view === 'network' && pins && <NetworkScene airports={core.airports} routes={core.routes} pins={pins} onPick={(iata) => setPicked((p) => ({ iata, n: (p?.n ?? 0) + 1 }))} learnedEdges={learnedEdges} liveAircraft={liveAc} />}
         {view === 'evidence' && <RunwayScene marks={marks} focus={focus} />}
       </Stage></Guard>}
     </div>
@@ -77,11 +80,11 @@ export default function App() {
         <button type="button" className="sign" aria-pressed={sound} onClick={() => { setSound(!sound); setS(!sound); press() }}>{sound ? 'Sound on' : 'Sound off'}</button></nav>
     </header>
     {core && <>
-      {view === 'home' && <Home scores={core.scores} go={go} />}
-      {view === 'forecast' && <ForecastView airports={core.airports} onWeather={setWx} />}
-      {view === 'network' && <NetworkView core={core} onPins={setPins} picked={picked} />}
+      {view === 'home' && <Home scores={core.scores} gpuZoo={core.gpuZoo} extensions={core.extensions} go={go} />}
+      {view === 'forecast' && <ForecastView airports={core.airports} onWeather={setWx} preset={fcPreset} />}
+      {view === 'network' && <NetworkView core={core} onPins={setPins} picked={picked} onLearnedEdges={setLearnedEdges} onLiveAircraft={setLiveAc} onForecastFrom={(iata) => openForecast({ origin: iata })} focusHub={hubFocus} />}
       {view === 'evidence' && <EvidenceView core={core} focus={focus} onFocus={setFocus} />}
-      {view === 'dispatch' && <DispatchView />}
+      {view === 'dispatch' && <DispatchView onOpenForecast={openForecast} onOpenNetwork={openNetwork} />}
     </>}
     <div className={`boot ${ready ? 'done' : ''}`} role={err ? 'alert' : 'status'} aria-hidden={ready}>{err ? `${err}. Reload to try again.` : 'AeroPulse'}</div>
   </>

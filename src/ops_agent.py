@@ -113,8 +113,11 @@ def router(s: DispatchState) -> DispatchState:
     intents = [n for n, hit in (
         ("weather", has("weather", "metar", "storm", "wind", "rain", "snow", "fog", "visib")),
         ("forecast", has("predict", "forecast", "late", "delay", "risk", "chance", "hold", "rebook", "gate")),
+        ("best_hour", has("best hour", "best time", "when should", "safest hour", "worst hour", "time to fly", "departure window")),
+        ("compare", has("which airline", "best airline", "compare airline", "compare carrier", "vs ", "versus")),
         ("ripple", has("ripple", "shock", "cascade", "spread", "network", "downstream", "disrupt", "storm")),
-        ("evidence", has("audit", "leak", "benchmark", "auc", "accura", "trust", "baseline", "compare", "how good")),
+        ("drift", has("drift", "2026", "europe", "extension", "holding up", "still accurate")),
+        ("evidence", has("audit", "leak", "benchmark", "auc", "accura", "trust", "baseline", "how good")),
     ) if hit] or ["weather", "forecast", "ripple"]
     route = len({t for t in re.findall(r"\b[A-Z]{3}\b", s["query"]) if t in {f["origin"], f["dest"]}}) == 2
     if route and "forecast" not in intents:  # naming a flight always asks for its forecast
@@ -178,16 +181,65 @@ def evidence(s: DispatchState) -> DispatchState:
     ], "trace": [{"node": "evidence", "status": "ok", "detail": "read saved 2025 evaluation"}]}
 
 
+def best_hour_node(s: DispatchState) -> DispatchState:
+    try:
+        dc = ENGINE.day_curve({
+            "carrier": s["carrier"], "origin": s["origin"], "dest": s["dest"], "inbound_landed": s["inbound_landed"],
+            "prior_leg_delay_min": s["prior_delay_min"], "turnaround_min": s["turnaround_min"],
+            "origin_storm_override": s.get("storm_at") == s["origin"], "dest_storm_override": s.get("storm_at") == s["dest"],
+        })
+    except (RuntimeError, ValueError) as e:
+        return {"lines": [str(e)], "trace": [{"node": "best_hour", "status": "unavailable", "detail": str(e)}]}
+    b, w = dc["best_hour"], dc["worst_hour"]
+    return {
+        "lines": [f"Best departure window for {s['carrier']} {s['origin']} to {s['dest']}: {b['label']} local ({b['prob_delay_15']:.0%} late) vs worst {w['label']} ({w['prob_delay_15']:.0%}, {dc['swing_pp']:.1f} pp swing)."],
+        "trace": [{"node": "best_hour", "status": "ok", "detail": f"best {b['label']} ({b['prob_delay_15']:.0%}), worst {w['label']} ({w['prob_delay_15']:.0%})"}],
+    }
+
+
+def compare_node(s: DispatchState) -> DispatchState:
+    try:
+        cc = ENGINE.compare_carriers({
+            "origin": s["origin"], "dest": s["dest"], "inbound_landed": s["inbound_landed"],
+            "prior_leg_delay_min": s["prior_delay_min"], "turnaround_min": s["turnaround_min"],
+            "origin_storm_override": s.get("storm_at") == s["origin"], "dest_storm_override": s.get("storm_at") == s["dest"],
+        })
+    except (RuntimeError, ValueError) as e:
+        return {"lines": [str(e)], "trace": [{"node": "compare", "status": "unavailable", "detail": str(e)}]}
+    top3 = ", ".join(f"{r['carrier']} {r['prob_delay_15']:.0%}" for r in cc["carriers"][:3])
+    bot = cc["worst_carrier"]
+    return {
+        "lines": [f"Lowest modeled delay risk on {s['origin']} to {s['dest']} right now: {top3} (highest: {bot['carrier']} {bot['prob_delay_15']:.0%})."],
+        "trace": [{"node": "compare", "status": "ok", "detail": f"ranked {len(cc['carriers'])} carriers"}],
+    }
+
+
+def drift_node(s: DispatchState) -> DispatchState:
+    ext = _artifact("extensions_report.json")
+    rw = ext.get("rwcitek_drift_2025_2026", {})
+    eu = ext.get("europe_2023_2025", {})
+    if not rw:
+        return {"lines": ["Drift evaluation file not built yet."], "trace": [{"node": "drift", "status": "unavailable", "detail": "extensions_report.json"}]}
+    ref = rw.get("ref_2025_test", {})
+    em = eu.get("model_2025_test", {})
+    lines = [
+        f"2025-2026 drift check ({rw['operated_rows']:,} US BTS flights): schedule-only probe scored {rw['overall_drift_roc_auc_weighted']:.3f} weighted ROC-AUC vs {ref.get('roc_auc', 0):.3f} on Jan-Jul 2025."
+    ]
+    if em:
+        lines.append(f"Europe OpenSky 2025 enroute excess benchmark ({em['test_rows']:,} test flights): {em['roc_auc']:.3f} ROC-AUC (base rate {em['test_base_rate']:.1%}).")
+    return {"lines": lines, "trace": [{"node": "drift", "status": "ok", "detail": f"read {rw['operated_rows']:,} post-train US flights"}]}
+
+
 def brief(s: DispatchState) -> DispatchState:
     return {"messages": [AIMessage(content="\n".join(s["lines"]))], "trace": [{"node": "brief", "status": "ok", "detail": f"{len(s['lines'])} findings"}]}
 
 
-ORDER = ["weather", "forecast", "ripple", "evidence"]
+ORDER = ["weather", "forecast", "best_hour", "compare", "ripple", "drift", "evidence"]
 
 
 def build_dispatch_graph():
     g = StateGraph(DispatchState)
-    for name, fn in (("router", router), ("weather", weather), ("forecast", forecast), ("ripple", ripple_node), ("evidence", evidence), ("brief", brief)):
+    for name, fn in (("router", router), ("weather", weather), ("forecast", forecast), ("best_hour", best_hour_node), ("compare", compare_node), ("ripple", ripple_node), ("drift", drift_node), ("evidence", evidence), ("brief", brief)):
         g.add_node(name if name not in DispatchState.__annotations__ else f"{name}_step", fn)
     step = lambda n: f"{n}_step" if n in DispatchState.__annotations__ else n
 

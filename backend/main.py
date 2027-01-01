@@ -114,6 +114,41 @@ def predict(req: PredictRequest):
         raise HTTPException(status_code=422, detail=str(e))
 
 
+@app.post("/api/predict/day_curve")
+def predict_day_curve(req: PredictRequest):
+    try:
+        return ENGINE.day_curve(req.model_dump())
+    except RuntimeError as e:
+        raise HTTPException(status_code=503, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@app.post("/api/predict/compare_carriers")
+def predict_compare_carriers(req: PredictRequest):
+    try:
+        return ENGINE.compare_carriers(req.model_dump())
+    except RuntimeError as e:
+        raise HTTPException(status_code=503, detail=str(e))
+    except ValueError as e:
+        raise HTTPException(status_code=422, detail=str(e))
+
+
+@app.get("/api/live/weather_board")
+def live_weather_board(limit: int = 40):
+    return ENGINE.weather_board(limit=min(max(limit, 5), 50))
+
+
+@app.get("/api/extensions")
+def extensions():
+    return _read_json("extensions_report.json")
+
+
+@app.get("/api/gpu_zoo")
+def gpu_zoo():
+    return _read_json("gpu_zoo_metrics.json")
+
+
 @app.post("/api/shockwave")
 def shockwave(req: ShockwaveRequest):
     out = ripple(req.hub.upper(), req.severity_min, req.horizon)

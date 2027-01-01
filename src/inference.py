@@ -301,8 +301,126 @@ class AeroPulseEngine:
             "weather_sources": {"origin": source[o], "dest": source[d]},
             "origin_weather": wx[o], "dest_weather": wx[d],
             "inbound_landed": landed,
+            "model_info": {"served": self.b.get("model_name", "serve_xgb_12m_platt"), "features": len(cols), "coverage_80": iv.get("coverage_80")},
             "shap_top10": [{"feature": cols[i], "value": round(float(x[0, i]), 3), "shap_logit": round(float(contrib[i]), 4)} for i in top],
         }
+
+    def _resolve_context(self, req: dict):
+        if not self.loaded:
+            raise RuntimeError("Forecast models are not installed on this server.")
+        carrier, o, d = (str(req.get(k) or v).upper() for k, v in (("carrier", "DL"), ("origin", "ATL"), ("dest", "ORD")))
+        for code in (o, d):
+            if code not in self.airports:
+                raise ValueError(f"{code} is not one of the 100 airports covered.")
+        if o == d:
+            raise ValueError("Origin and destination must differ.")
+        raw = req.get("departure_iso")
+        dep = datetime.fromisoformat(str(raw).replace("Z", "+00:00")) if raw else datetime.now(timezone.utc)
+        if dep.tzinfo is None:
+            dep = dep.replace(tzinfo=ZoneInfo(self.airports[o]["tz"]))
+        wx, source = {}, {}
+        live = fetch_live_metars([self.airports[o]["icao"], self.airports[d]["icao"]]) if req.get("use_live_weather", True) else {}
+        for code, storm in ((o, req.get("origin_storm_override")), (d, req.get("dest_storm_override"))):
+            icao = self.airports[code]["icao"]
+            wx[code], source[code] = {**CALM, **live.get(icao, {}), "icao": icao}, "live_noaa_metar" if icao in live else "calm_default"
+            if storm:
+                wx[code], source[code] = {**wx[code], **STORM}, "simulated_storm"
+        return carrier, o, d, dep, bool(req.get("inbound_landed", True)), float(req.get("prior_leg_delay_min", 0.0)), float(req.get("turnaround_min", 65.0)), wx, source
+
+    def _batch_score(self, rows: list[dict[str, float]]) -> tuple[np.ndarray, np.ndarray]:
+        cols = self.b["features"]
+        X = np.array([[r[c] for c in cols] for r in rows], dtype=np.float32)
+        dm = xgb.DMatrix(X, feature_names=cols)
+        raw_logits = self.xgb.predict(dm, output_margin=True)
+        cal = self.b["calibration"]
+        probs = 1.0 / (1.0 + np.exp(-(cal["slope"] * raw_logits + cal["bias"])))
+        qs = np.sort(self.quant.predict(dm), axis=1)
+        return probs, qs
+
+    def day_curve(self, req: dict) -> dict:
+        carrier, o, d, dep, landed, delay, turn, wx, source = self._resolve_context(req)
+        if carrier not in self.b["cat_maps"]["operating_carrier"]:
+            raise ValueError(f"Airline code {carrier} does not appear in the training data.")
+        tz = ZoneInfo(self.airports[o]["tz"])
+        local_base = dep.astimezone(tz).replace(minute=0, second=0, microsecond=0)
+        feat_rows = []
+        for h in range(24):
+            dt_h = local_base.replace(hour=h).astimezone(timezone.utc)
+            feat_rows.append(self._features(carrier, o, d, dt_h, delay, turn, landed, wx[o], wx[d]))
+        probs, qs = self._batch_score(feat_rows)
+        iv = self.b["intervals"]
+        hours = []
+        for h in range(24):
+            p = float(probs[h])
+            hours.append({
+                "hour": h, "label": f"{h:02d}:00", "prob_delay_15": round(p, 4),
+                "expected_delay_min": round(float(qs[h, 2]), 1),
+                "cqr_80_interval": [round(float(qs[h, 0] - iv["qhat_80"]), 1), round(float(qs[h, 4] + iv["qhat_80"]), 1)],
+                "risk_tier": "SEVERE" if p >= 0.48 else "ELEVATED" if p >= 0.28 else "NOMINAL",
+            })
+        best = min(hours, key=lambda x: x["prob_delay_15"])
+        worst = max(hours, key=lambda x: x["prob_delay_15"])
+        return {
+            "route": {"carrier": carrier, "origin": o, "dest": d, "tz": self.airports[o]["tz"]},
+            "weather_sources": {"origin": source[o], "dest": source[d]},
+            "hours": hours, "best_hour": best, "worst_hour": worst,
+            "swing_pp": round((worst["prob_delay_15"] - best["prob_delay_15"]) * 100, 1),
+        }
+
+    def compare_carriers(self, req: dict) -> dict:
+        _, o, d, dep, landed, delay, turn, wx, source = self._resolve_context(req)
+        names = {"DL": "Delta", "AA": "American", "UA": "United", "WN": "Southwest", "AS": "Alaska", "B6": "JetBlue",
+                 "NK": "Spirit", "F9": "Frontier", "OO": "SkyWest", "HA": "Hawaiian", "MQ": "Envoy", "YX": "Republic"}
+        carriers = [c for c in names if c in self.b["cat_maps"]["operating_carrier"]]
+        feat_rows = [self._features(c, o, d, dep, delay, turn, landed, wx[o], wx[d]) for c in carriers]
+        probs, qs = self._batch_score(feat_rows)
+        iv = self.b["intervals"]
+        rows = []
+        for c, p, q in zip(carriers, probs, qs):
+            pf = float(p)
+            rows.append({
+                "carrier": c, "name": names[c], "prob_delay_15": round(pf, 4),
+                "expected_delay_min": round(float(q[2]), 1),
+                "cqr_80_interval": [round(float(q[0] - iv["qhat_80"]), 1), round(float(q[4] + iv["qhat_80"]), 1)],
+                "historical_del15": round(float(self.b["te_carrier"].get(c, self.b["global_rate"])), 4),
+                "risk_tier": "SEVERE" if pf >= 0.48 else "ELEVATED" if pf >= 0.28 else "NOMINAL",
+            })
+        rows.sort(key=lambda x: x["prob_delay_15"])
+        return {
+            "route": {"origin": o, "dest": d, "departure_local": dep.astimezone(ZoneInfo(self.airports[o]["tz"])).isoformat(timespec="minutes")},
+            "weather_sources": {"origin": source[o], "dest": source[d]},
+            "carriers": rows, "best_carrier": rows[0], "worst_carrier": rows[-1],
+        }
+
+    def weather_board(self, limit: int = 40) -> dict:
+        ranked = sorted(self.airports.values(), key=lambda a: -float(a.get("pagerank", 0.0)))
+        lower48 = [a for a in ranked if -126 < a["lon"] < -66 and 24 < a["lat"] < 50][:limit]
+        metars = fetch_live_metars([a["icao"] for a in lower48], ttl_sec=600.0)
+        counts = {"VFR": 0, "MVFR": 0, "IFR": 0, "LIFR": 0, "MISSING": 0}
+        rows = []
+        for a in lower48:
+            m = metars.get(a["icao"])
+            if not m:
+                counts["MISSING"] += 1
+                continue
+            cat = m.get("flight_category", "VFR")
+            counts[cat] = counts.get(cat, 0) + 1
+            rows.append({
+                "iata": a["iata"], "icao": a["icao"], "city": a["city"],
+                "flight_category": cat, "fcat_ord": int(m.get("flight_category_ordinal", 0)),
+                "wind_kt": round(float(m.get("wind_speed_ms", 0.0)) * 1.94384, 1),
+                "gust_kt": round(float(m.get("wind_gust_ms", 0.0)) * 1.94384, 1),
+                "visibility_mi": round(min(10.0, float(m.get("visibility_m", 16000.0)) / 1609.34), 1),
+                "ceiling_ft": int(round(float(m.get("ceiling_m", 12000.0)) / 0.3048)),
+                "temp_c": m.get("temp_c"),
+                "thunderstorm": int(m.get("thunderstorm", 0)),
+                "rain": int(m.get("rain", 0)),
+                "snow": int(m.get("snow", 0)),
+                "fog": int(m.get("fog", 0)),
+                "raw_metar": m.get("raw_metar", ""),
+                "obs_time": m.get("obs_time", ""),
+            })
+        return {"count": len(rows), "requested": len(lower48), "by_category": counts, "airports": rows}
 
 
 ENGINE = AeroPulseEngine()
