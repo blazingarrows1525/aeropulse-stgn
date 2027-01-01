@@ -28,7 +28,7 @@ class Guard extends Component<{ children: ReactNode }, { bad: boolean }> { state
 
 export default function App() {
   const [view, setView] = useState<View>(read), [core, setCore] = useState<Core | null>(null), [err, setErr] = useState<string | null>(null), [ready, setReady] = useState(false), [sound, setS] = useState(soundOn)
-  const [wx, setWx] = useState<ApronWeather>({ hour: 17, rain: 0, snow: 0, wind: 3 }), [pins, setPins] = useState<Pins | null>(null), [picked, setPicked] = useState<{ iata: string; n: number } | null>(null), [focus, setFocus] = useState('stack')
+  const [wx, setWx] = useState<ApronWeather>({ hour: 17, rain: 0, snow: 0, wind: 3 }), [pins, setPins] = useState<Pins | null>(null), [picked, setPicked] = useState<{ iata: string; n: number } | null>(null), [focus, setFocus] = useState('stack5')
   const [learnedEdges, setLearnedEdges] = useState<LearnedEdge[]>([]), [liveAc, setLiveAc] = useState<LiveAircraft[]>([])
   const [fcPreset, setFcPreset] = useState<ForecastPreset | null>(null), [hubFocus, setHubFocus] = useState<{ hub: string; n: number } | null>(null)
   const can3d = useMemo(webgl, []), drag = useRef<{ x: number; y: number; yaw: number; pitch: number; touch: boolean } | null>(null)

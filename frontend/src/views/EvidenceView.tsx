@@ -7,21 +7,17 @@ type EvTab = 'runway' | 'calibration' | 'drift' | 'audit'
 
 export function evidenceMarks(c: Core): Mark[] {
   const s = c.scores, g = c.gpuZoo
+  const bestStack = g?.stack_v5 && g.stack_v5.roc_auc >= s.stack_full.roc_auc
+    ? { id: 'stack5', label: 'GPU Zoo Stack v5', auc: g.stack_v5.roc_auc, tone: 'ours' as const }
+    : { id: 'stack', label: 'Full stack v4 (12M)', auc: s.stack_full.roc_auc, tone: 'ours' as const }
   const marks: Mark[] = [
     { id: 'honest15', label: '2015 notebook, corrected', auc: c.legacy.honest, tone: 'base' },
     { id: 't2h', label: 'Two hours ahead', auc: s.t2h.roc_auc, tone: 'ours' },
     { id: 'live', label: 'Live forecast', auc: s.serve.roc_auc, tone: 'ours' },
+    ...(g?.dcnv2_moe_full ? [{ id: 'dcn12', label: 'DCNv2-MoE (12M)', auc: g.dcnv2_moe_full.roc_auc, tone: 'ours' as const }] : []),
+    bestStack,
+    { id: 'leaked', label: '2015 notebook, as published', auc: c.legacy.leaked, tone: 'void' },
   ]
-  if (g?.catboost_full) marks.push({ id: 'catboost12', label: 'CatBoost GPU (4.8M)', auc: g.catboost_full.roc_auc, tone: 'ours' })
-  if (g?.tabm_full) marks.push({ id: 'tabm12', label: 'TabM ICLR25 (12M)', auc: g.tabm_full.roc_auc, tone: 'ours' })
-  if (g?.ft_transformer_full) marks.push({ id: 'ft12', label: 'FT-Transformer (12M)', auc: g.ft_transformer_full.roc_auc, tone: 'ours' })
-  if (g?.dcnv2_moe_full) marks.push({ id: 'dcn12', label: 'DCNv2-MoE PLR (12M)', auc: g.dcnv2_moe_full.roc_auc, tone: 'ours' })
-  if (g?.xgb_lossguide_full) marks.push({ id: 'xgblg12', label: 'XGB Lossguide (12M)', auc: g.xgb_lossguide_full.roc_auc, tone: 'ours' })
-  marks.push({ id: 'stack', label: 'Full stack v4 (12M)', auc: s.stack_full.roc_auc, tone: 'ours' })
-  if (g?.stack_v5 && g.stack_v5.roc_auc >= s.stack_full.roc_auc) {
-    marks.push({ id: 'stack5', label: 'GPU Zoo Stack v5', auc: g.stack_v5.roc_auc, tone: 'ours' })
-  }
-  marks.push({ id: 'leaked', label: '2015 notebook, as published', auc: c.legacy.leaked, tone: 'void' })
   return marks.sort((a, b) => a.auc - b.auc)
 }
 
@@ -30,7 +26,7 @@ function ReliabilitySvg({ raw, cal }: { raw: any[]; cal: any[] }) {
   const W = 380, H = 165, pad = 28
   const x = (v: number) => pad + v * (W - pad * 2)
   const y = (v: number) => H - pad - v * (H - pad * 2)
-  const path = (pts: any[]) => pts.filter((p) => p.n > 0).map((p, i) => `${i ? 'L' : 'M'}${x(p.pred_mean ?? p.mean_pred ?? 0).toFixed(1)},${y(p.obs_rate ?? p.true_rate ?? 0).toFixed(1)}`).join(' ')
+  const path = (pts: any[]) => pts.filter((p) => p.n > 0).map((p, i) => `${i ? 'L' : 'M'}${x(p.bin_mean ?? p.pred_mean ?? p.mean_pred ?? 0).toFixed(1)},${y(p.obs_rate ?? p.true_rate ?? 0).toFixed(1)}`).join(' ')
   return <svg viewBox={`0 0 ${W} ${H}`} className="svgchart" role="img" aria-label="Reliability calibration diagram">
     <line x1={pad} y1={H - pad} x2={W - pad} y2={pad} stroke="#4e6879" strokeDasharray="4 4" strokeWidth="1" />
     <path d={path(raw)} fill="none" stroke="#ff6a4d" strokeWidth="2" />
@@ -107,7 +103,7 @@ export function EvidenceView({ core, focus, onFocus }: { core: Core; focus: stri
         <div className="keys" role="group" aria-label="Go to a result" style={{ marginTop: 10, flexDirection: 'column', gap: 6 }}>
           {marks.map((x) => <button key={x.id} type="button" className="key small" aria-pressed={x.id === m.id} style={{ justifyContent: 'space-between', minHeight: 38, fontSize: 13 }} onPointerDown={() => press()} onClick={() => onFocus(x.id)}><span>{x.label}</span><span>{x.auc.toFixed(3)}</span></button>)}
         </div>
-        {landed && <p className="finding" style={{ fontSize: 13.5 }}><b>The harder 93% (inbound landed)</b>{Math.round(d.inbound_not_landed_share * 100)}% of flights are easy calls (aircraft not arrived yet; {Math.round(d.late_rate_inbound_not_landed * 100)}% late). Without them, {m.label} scores <b>{landed.toFixed(3)}</b>.</p>}
+        {landed && <p className="finding" style={{ fontSize: 13.5 }}><b>The harder 93% (inbound landed)</b>{Math.round(d.inbound_not_landed_share * 100)}% of flights are easy calls (aircraft not arrived yet; {Math.round(d.late_rate_inbound_not_landed * 100)}% late). Without them, {m.label} scores <b>{landed.toFixed(3)}.</b></p>}
         <div className="tblwrap"><table className="dtbl"><thead><tr><th>Model</th><th>AUC</th><th>PR</th><th>Landed</th><th>Rows</th></tr></thead>
           <tbody>{tableRows.map((r) => <tr key={r.name} className={r.cls}><td>{r.name}</td><td>{r.auc.toFixed(4)}</td><td>{r.pr.toFixed(3)}</td><td>{r.landed ? r.landed.toFixed(3) : '—'}</td><td>{r.rows}</td></tr>)}</tbody>
         </table></div>

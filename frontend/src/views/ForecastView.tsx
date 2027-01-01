@@ -206,7 +206,7 @@ export function ForecastView({ airports, onWeather, preset }: { airports: Airpor
           </div>}
 
           {res && <div className="metafoot">
-            <span>{res.model_info?.served ?? 'serve_xgb'} · {res.model_info?.features ?? 68} live feats</span>
+            <span>{res.model_info?.served ?? 'serve_xgb'} · {res.model_info?.features ?? 73} live feats</span>
             <span style={{ display: 'flex', gap: 6 }}>
               <button type="button" className="linkbtn" onClick={copyBrief}>{copied ? 'Copied' : 'Copy'}</button>
               <button type="button" className="linkbtn" onClick={dlBrief}>.md</button>
